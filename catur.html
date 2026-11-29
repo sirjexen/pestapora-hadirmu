@@ -24,17 +24,30 @@
     font-family:'Quicksand',sans-serif; font-weight:600; color:#70424f; text-align:center; min-height:56px}
   #pieceInfo b{font-family:'Fraunces',serif; color:#a53d64}
   .boardtools{display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap}
-  .boardtools button{border:2px solid #e77ca2; background:#fff; color:#a53d64; cursor:pointer; border-radius:999px;
+  .boardtools button, .demorow button{border:2px solid #e77ca2; background:#fff; color:#a53d64; cursor:pointer; border-radius:999px;
     height:42px; padding:0 18px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px}
-  .boardtools button:hover{background:#ffe3ee}
-  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:16px; margin-top:22px}
+  .boardtools button:hover, .demorow button:hover{background:#ffe3ee}
+  .demorow{display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap; align-items:center}
+  .demorow .lbl{font-family:'Caveat',cursive; font-size:19px; color:#a53d64; width:100%; text-align:center}
+  .demorow button{height:38px; padding:0 14px; font-size:13.5px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; margin-top:22px}
   .tcard{background:#fff; border:2px solid #f7c3d8; border-radius:12px; padding:16px 16px 12px; text-align:left}
   .tcard .ic{font-size:30px}
   .tcard h4{font-family:'Fraunces',serif; color:#a53d64; margin:6px 0 4px; font-size:18px}
-  .tcard p{font-family:'Quicksand',sans-serif; font-weight:600; color:#6f5a4e; font-size:14.5px; line-height:1.6; margin:0}
-  .tcard button{margin-top:10px; border:none; background:#ffe3ee; color:#a53d64; font-family:'Quicksand',sans-serif;
+  .tcard p{font-family:'Quicksand',sans-serif; font-weight:600; color:#6f5a4e; font-size:14.5px; line-height:1.65; margin:0 0 6px}
+  .tcard p b{color:#a53d64}
+  .tcard .val{display:inline-block; background:#ffe3ee; color:#a53d64; border-radius:999px; padding:2px 12px;
+    font-family:'Quicksand',sans-serif; font-weight:700; font-size:13px; margin-bottom:8px}
+  .tcard button{margin-top:6px; border:none; background:#ffe3ee; color:#a53d64; font-family:'Quicksand',sans-serif;
     font-weight:700; font-size:13px; border-radius:999px; padding:7px 14px; cursor:pointer}
   .tcard button:hover{background:#ffd0e2}
+  .steps{max-width:640px; margin:18px auto 0; text-align:left; font-family:'Quicksand',sans-serif; font-weight:600; color:#6f5a4e; line-height:1.8}
+  .steps b{color:#a53d64}
+  .valbar{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:18px}
+  .valbar .vb{background:#fff; border:2px solid #f7c3d8; border-radius:12px; padding:10px 14px; text-align:center; min-width:86px}
+  .valbar .vb .g{font-size:26px}
+  .valbar .vb .n{font-family:'Quicksand',sans-serif; font-weight:700; color:#70424f; font-size:13px; display:block}
+  .valbar .vb .p{font-family:'Fraunces',serif; color:#a53d64; font-size:19px; display:block}
 </style>
 </head>
 <body>
@@ -49,7 +62,7 @@
     <h2 class="center">Belajar Catur, Pelan-Pelan</h2>
     <p class="small center" style="max-width:580px;margin:10px auto 0">
       Halaman ini ada karena satu orang selama ini kalah terus lawan aku, terus aku sadar:
-      mungkin dia bukan nggak bisa, cuma belum ada yang ngajarin beneran. Jadi ini dia.
+      mungkin dia bukan nggak bisa, cuma belum ada yang ngajarin beneran. Jadi ini dia, lengkap.
       Papannya pink putih, sesuai permintaan yang punya halaman.
     </p>
 
@@ -59,63 +72,126 @@
       <div class="boardtools">
         <button type="button" id="resetBtn">Balik ke Posisi Awal</button>
       </div>
+      <div class="demorow">
+        <span class="lbl">atau lihat contoh gerakan satu bidak di tengah papan:</span>
+        <button type="button" data-demo="P">Pion</button>
+        <button type="button" data-demo="N">Kuda</button>
+        <button type="button" data-demo="B">Gajah</button>
+        <button type="button" data-demo="R">Benteng</button>
+        <button type="button" data-demo="Q">Ratu</button>
+        <button type="button" data-demo="K">Raja</button>
+      </div>
     </div>
   </section>
 
   <section class="sheet" style="--tilt:.4deg">
     <div class="tape tl"></div><div class="tape tr"></div>
-    <div class="kicker center">dasar dulu</div>
-    <h2 class="center">Tujuannya Apa Sih?</h2>
-    <p class="small" style="max-width:620px;margin:10px auto 0;text-align:center">
-      Catur itu permainan dua orang di papan 8 kali 8. Kamu pegang satu warna, lawan pegang warna satunya.
-      Tujuannya bukan memakan semua bidak lawan, tapi <b>skakmat</b>: membuat Raja lawan terancam dan nggak punya
-      jalan kabur sama sekali. Kalau Raja cuma terancam tapi masih bisa kabur, namanya <b>skak</b>.
-      Raja nggak pernah benar-benar dimakan, permainan selesai tepat sebelum itu.
-    </p>
+    <div class="kicker center">kenalan sama papannya</div>
+    <h2 class="center">Sebelum Main, Baca Papannya Dulu</h2>
+    <div class="steps">
+      <p><b>Papan itu 8 kali 8, total 64 kotak.</b> Baris mendatar disebut <b>rank</b> (diberi angka 1 sampai 8), kolom tegak disebut <b>file</b> (diberi huruf a sampai h). Setiap kotak punya nama: gabungan huruf kolom dan angka barisnya. Contoh: kotak pojok kiri bawah dari sisi Putih namanya <b>a1</b>, pojok kanan atas <b>h8</b>. Di papan latihan di atas, angka dan hurufnya tertulis kecil di pinggir papan.</p>
+      <p><b>Putih selalu jalan duluan.</b> Di papan ini, bidak putih yang terang ada di bawah (baris 1 dan 2), bidak hitam yang gelap di atas (baris 7 dan 8). Kamu membaca papan dari sisi Putih.</p>
+      <p><b>Aturan menaruh papan:</b> kotak pojok kanan bawah harus kotak terang. Di sini pojok kanan bawahmu warnanya putih, jadi sudah benar.</p>
+      <p><b>Aturan menaruh Ratu:</b> Ratu selalu ditaruh di kotak yang warnanya sama dengan dia. Ratu putih di kotak putih (d1), Ratu hitam di kotak gelap (d8). Raja berdiri di sebelahnya. Dari luar ke dalam urutan baris belakang itu: Benteng, Kuda, Gajah, Ratu, Raja, Gajah, Kuda, Benteng. Semua Pion berdiri di baris depannya.</p>
+      <p><b>Satu giliran = satu gerakan.</b> Kamu dan lawan bergantian menggerakkan tepat satu bidak. Nggak boleh menggerakkan bidak lawan, nggak boleh menaruh bidakmu di kotak yang sudah diisi bidakmu sendiri, dan kalau kamu memakan bidak lawan, bidak lawan itu keluar dari papan selamanya.</p>
+    </div>
 
-    <div class="cards">
-      <div class="tcard"><div class="ic">&#9820;</div><h4>Benteng</h4>
-        <p>Bergerak lurus: maju, mundur, kiri, kanan, sejauh apa pun selama jalannya kosong. Kuat di jalan yang terbuka.</p>
-        <button data-show="R">Lihat geraknya</button></div>
-      <div class="tcard"><div class="ic">&#9822;</div><h4>Kuda</h4>
-        <p>Bergerak membentuk huruf L: dua kotak lurus lalu satu kotak belok. Satu-satunya bidak yang boleh melompati bidak lain. Licik, susah ditebak.</p>
-        <button data-show="N">Lihat geraknya</button></div>
-      <div class="tcard"><div class="ic">&#9821;</div><h4>Gajah</h4>
-        <p>Bergerak miring alias diagonal, sejauh apa pun. Satu Gajah seumur hidupnya tinggal di satu warna kotak: yang mulai di pink, selamanya di pink.</p>
-        <button data-show="B">Lihat geraknya</button></div>
-      <div class="tcard"><div class="ic">&#9819;</div><h4>Ratu / Menteri</h4>
-        <p>Bidak terkuat. Gabungan Benteng dan Gajah: lurus bisa, diagonal bisa, sejauh apa pun. Jangan dikeluarkan terlalu pagi, nanti dikejar-kejar pion.</p>
-        <button data-show="Q">Lihat geraknya</button></div>
-      <div class="tcard"><div class="ic">&#9818;</div><h4>Raja</h4>
-        <p>Bergerak satu kotak ke segala arah. Lambat, tapi dia yang paling penting: kalau dia skakmat, selesai. Lindungi seperti kamu melindungi orang penting.</p>
-        <button data-show="K">Lihat geraknya</button></div>
-      <div class="tcard"><div class="ic">&#9823;</div><h4>Pion</h4>
-        <p>Maju satu kotak lurus ke depan, nggak bisa mundur. Dari posisi awal boleh maju dua kotak. Memakan lawan secara diagonal ke depan. Kecil-kecil, kalau sampai ujung papan dia naik pangkat.</p>
-        <button data-show="P">Lihat geraknya</button></div>
+    <h2 class="center" style="margin-top:30px">Tujuannya: Skakmat</h2>
+    <div class="steps">
+      <p><b>Skak</b> artinya Raja sedang diserang dan terancam dimakan di giliran berikutnya. Kalau Rajamu diskak, kamu WAJIB menanggapinya di giliran itu juga: geser Rajanya, tutup serangannya dengan bidak lain, atau makan bidak yang menyerang. Nggak boleh cuek.</p>
+      <p><b>Skakmat</b> artinya Raja diskak dan tidak ada satu pun tanggapan yang bisa menyelamatkannya: ke mana pun dia geser tetap diserang, serangannya tidak bisa ditutup, penyerangnya tidak bisa dimakan. Di titik itu permainan selesai dan yang memberi skakmat menang. Raja tidak pernah benar-benar dimakan.</p>
+      <p><b>Remis (seri)</b> bisa terjadi kalau tidak ada yang skakmat tapi permainan buntu: misalnya tinggal Raja lawan Raja, atau satu pemain tidak diskak tapi tidak punya gerakan sah sama sekali (namanya <b>stalemate</b>), atau kedua pemain sepakat seri.</p>
+    </div>
+
+    <h2 class="center" style="margin-top:30px">Nilai Bidak</h2>
+    <p class="small center" style="max-width:560px;margin:8px auto 0">Buat membantumu menimbang tukar-menukar bidak. Kalau kamu memakan bidak lawan senilai lebih besar dari bidakmu yang hilang, tukaran itu untung.</p>
+    <div class="valbar">
+      <div class="vb"><span class="g">&#9823;</span><span class="n">Pion</span><span class="p">1</span></div>
+      <div class="vb"><span class="g">&#9822;</span><span class="n">Kuda</span><span class="p">3</span></div>
+      <div class="vb"><span class="g">&#9821;</span><span class="n">Gajah</span><span class="p">3</span></div>
+      <div class="vb"><span class="g">&#9820;</span><span class="n">Benteng</span><span class="p">5</span></div>
+      <div class="vb"><span class="g">&#9819;</span><span class="n">Ratu</span><span class="p">9</span></div>
+      <div class="vb"><span class="g">&#9818;</span><span class="n">Raja</span><span class="p">tak ternilai</span></div>
     </div>
   </section>
 
   <section class="sheet" style="--tilt:-.4deg">
     <div class="tape tl"></div><div class="tape tr"></div>
+    <div class="kicker center">satu per satu, jelas</div>
+    <h2 class="center">Cara Gerak Setiap Bidak</h2>
+
+    <div class="cards">
+      <div class="tcard"><div class="ic">&#9823;</div><h4>Pion</h4><span class="val">Nilai 1</span>
+        <p><b>Jalan:</b> maju lurus satu kotak ke depan (ke arah lawan), dan hanya ke kotak yang kosong. Pion TIDAK bisa mundur, tidak bisa geser samping.</p>
+        <p><b>Langkah pertama spesial:</b> dari posisi awalnya saja, Pion boleh maju dua kotak sekaligus, asal dua kotak itu kosong.</p>
+        <p><b>Makan:</b> beda dengan jalannya. Pion memakan secara diagonal ke depan, satu kotak ke kiri depan atau kanan depan. Lurus ke depan dia tidak bisa memakan; kalau ada bidak tepat di depannya, dia berhenti total.</p>
+        <p><b>Hadiah di ujung:</b> kalau sampai baris paling ujung, dia promosi jadi bidak apa pun (biasanya Ratu). Coba di papan latihan: klik tombol contoh Pion, kamu lihat ada Pion di e4 yang bisa maju dan bisa memakan dua Pion hitam di diagonalnya, plus Pion di e2 yang masih boleh maju dua kotak.</p>
+        <button data-show="P">Lihat geraknya</button></div>
+
+      <div class="tcard"><div class="ic">&#9822;</div><h4>Kuda</h4><span class="val">Nilai 3</span>
+        <p><b>Jalan:</b> membentuk huruf L besar: dua kotak ke satu arah (lurus), lalu belok satu kotak. Total ada 8 kotak tujuan yang mungkin dari tengah papan.</p>
+        <p><b>Makan:</b> sama persis dengan jalannya; dia memakan bidak lawan yang berdiri di kotak tujuan L-nya.</p>
+        <p><b>Keistimewaan:</b> satu-satunya bidak yang boleh MELOMPATI bidak lain, punya siapa pun. Mau dikelilingi rapat pun dia tetap bisa keluar. Di contoh papan, Kuda di d4 dikelilingi Pionnya sendiri dan tetap punya 8 jalan.</p>
+        <p><b>Catatan:</b> Kuda paling kuat di tengah papan dan paling lemah di pojok, karena pilihan L-nya berkurang.</p>
+        <button data-show="N">Lihat geraknya</button></div>
+
+      <div class="tcard"><div class="ic">&#9821;</div><h4>Gajah</h4><span class="val">Nilai 3</span>
+        <p><b>Jalan:</b> diagonal, sejauh apa pun, selama semua kotak yang dilewati kosong. Dia berhenti sebelum bidaknya sendiri, dan berhenti tepat di bidak lawan sambil memakannya.</p>
+        <p><b>Makan:</b> sama dengan jalannya, di garis diagonal yang sama.</p>
+        <p><b>Keistimewaan:</b> Gajah tidak pernah pindah warna kotak. Gajah yang lahir di kotak pink selamanya hanya bermain di kotak pink, jadi dua Gajahmu bersama-sama menguasai dua warna; kalau satu hilang, separuh diagonal papan tidak ada yang menjaga.</p>
+        <p><b>Catatan:</b> Gajah butuh jalan diagonal yang terbuka. Pionmu sendiri yang berjejer diagonal adalah musuh terburuk Gajahmu.</p>
+        <button data-show="B">Lihat geraknya</button></div>
+
+      <div class="tcard"><div class="ic">&#9820;</div><h4>Benteng</h4><span class="val">Nilai 5</span>
+        <p><b>Jalan:</b> lurus penuh: maju, mundur, kiri, kanan, sejauh apa pun selama jalannya kosong. Tidak bisa diagonal, tidak bisa melompat.</p>
+        <p><b>Makan:</b> sama dengan jalannya, bidak lawan pertama yang dia temui di garis lurusnya.</p>
+        <p><b>Keistimewaan:</b> Benteng sangat kuat di kolom atau baris yang terbuka (tidak ada Pion yang menghalangi). Dua Benteng yang saling terhubung di satu baris itu tembok yang berjalan.</p>
+        <p><b>Catatan:</b> di awal permainan Benteng biasanya tidur di pojok. Dia bangun di pertengahan permainan, makanya rokade penting: rokade sekaligus mengaktifkan Benteng.</p>
+        <button data-show="R">Lihat geraknya</button></div>
+
+      <div class="tcard"><div class="ic">&#9819;</div><h4>Ratu / Menteri</h4><span class="val">Nilai 9</span>
+        <p><b>Jalan:</b> gabungan Benteng dan Gajah. Lurus bisa, diagonal bisa, sejauh apa pun, selama jalannya kosong.</p>
+        <p><b>Makan:</b> sama dengan jalannya, ke segala arah garis itu.</p>
+        <p><b>Keistimewaan:</b> dari tengah papan dia menguasai 27 kotak sekaligus, terbanyak dari semua bidak. Makanya dia bidak terkuat, dan makanya kehilangan dia itu bencana.</p>
+        <p><b>Catatan:</b> jangan keluarkan Ratu terlalu pagi. Lawan akan mengejarnya pakai bidak-bidak kecil, kamu sibuk menyelamatkan dia, lawanmu sibuk mengembangkan bidak. Rugi waktu.</p>
+        <button data-show="Q">Lihat geraknya</button></div>
+
+      <div class="tcard"><div class="ic">&#9818;</div><h4>Raja</h4><span class="val">Nilai tak ternilai</span>
+        <p><b>Jalan:</b> satu kotak saja, tapi ke segala arah: depan, belakang, samping, diagonal. Delapan kotak di sekelilingnya.</p>
+        <p><b>Makan:</b> sama, dia bisa memakan bidak lawan yang berdiri tepat di sebelahnya, asal kotak itu tidak dijaga bidak lawan lain.</p>
+        <p><b>Aturan keras:</b> Raja tidak boleh bergerak ke kotak yang sedang diserang lawan, dan dua Raja tidak boleh pernah berdiri bersebelahan. Kalau dia skakmat, permainan selesai, jadi nilainya tidak bisa dihitung dengan angka.</p>
+        <p><b>Catatan:</b> awal permainan Raja itu beban yang harus disembunyikan (rokade!). Tapi di akhir permainan, saat bidak sudah sedikit, Raja berubah jadi petarung yang harus maju membantu Pionnya promosi.</p>
+        <button data-show="K">Lihat geraknya</button></div>
+    </div>
+  </section>
+
+  <section class="sheet" style="--tilt:.4deg">
+    <div class="tape tl"></div><div class="tape tr"></div>
     <div class="kicker center">yang sering bikin bingung</div>
     <h2 class="center">Tiga Aturan Khusus</h2>
     <div class="cards">
       <div class="tcard"><h4>Rokade</h4>
-        <p>Satu-satunya gerakan di mana Raja dan Benteng bergerak bersamaan. Raja geser dua kotak ke arah Benteng, Benteng melompat ke sebelah Raja. Syaratnya: keduanya belum pernah bergerak, jalan di antara mereka kosong, dan Raja tidak sedang diskak. Gunanya: Raja aman di pojok, Benteng aktif. Lakukan cepat di awal permainan.</p></div>
+        <p>Satu-satunya gerakan di mana dua bidak bergerak dalam satu giliran. Raja geser dua kotak ke arah salah satu Bentengnya, lalu Benteng itu melompat melewati Raja dan berhenti tepat di sebelahnya.</p>
+        <p><b>Syaratnya empat:</b> Raja dan Benteng itu belum pernah bergerak sama sekali; kotak di antara mereka kosong; Raja tidak sedang diskak; dan kotak yang dilewati serta dituju Raja tidak sedang diserang lawan.</p>
+        <p><b>Gunanya:</b> Raja langsung aman di pojok di balik barisan Pion, dan Benteng jadi aktif ke tengah. Lakukan di 10 langkah pertama.</p></div>
       <div class="tcard"><h4>Promosi Pion</h4>
-        <p>Kalau Pion berhasil jalan sampai baris paling ujung di sisi lawan, dia langsung naik pangkat jadi bidak apa pun yang kamu mau, hampir selalu Ratu. Ini alasan Pion jangan diremehkan: yang paling kecil justru yang bisa jadi paling kuat.</p></div>
+        <p>Kalau Pion berhasil jalan sampai baris paling ujung di sisi lawan (baris 8 untuk Putih, baris 1 untuk Hitam), dia WAJIB langsung berubah jadi Ratu, Benteng, Gajah, atau Kuda, pilihanmu, di giliran itu juga.</p>
+        <p>Hampir selalu orang memilih Ratu karena dia yang terkuat. Memilih selain Ratu namanya underpromosi, kadang dilakukan supaya tidak stalemate atau karena lompatan Kuda lebih berguna saat itu.</p>
+        <p>Di papan latihan di atas, Pion yang sampai ujung otomatis jadi Ratu, coba saja.</p></div>
       <div class="tcard"><h4>En Passant</h4>
-        <p>Yang ini paling jarang kejadian. Kalau Pion lawan maju dua kotak dari awal dan mendarat persis di samping Pionmu, Pionmu boleh memakannya seolah dia cuma maju satu kotak. Kesempatannya cuma di giliran itu juga, lewat satu giliran saja sudah hangus.</p></div>
+        <p>Yang ini paling jarang kejadian dan paling sering bikin orang teriak "itu curang", padahal sah.</p>
+        <p>Kalau Pion lawan baru saja maju DUA kotak dari posisi awalnya dan mendarat persis di samping Pionmu, Pionmu boleh memakannya seolah-olah dia cuma maju satu kotak: Pionmu pindah ke kotak di belakangnya, dan Pion lawan keluar dari papan.</p>
+        <p><b>Tangkapannya:</b> kesempatan ini cuma berlaku di giliran tepat setelahnya. Lewat satu giliran saja, haknya hangus selamanya.</p></div>
     </div>
 
     <h2 class="center" style="margin-top:34px">Tiga Prinsip Pembuka</h2>
     <div class="cards">
       <div class="tcard"><h4>1. Kuasai Tengah</h4>
-        <p>Empat kotak di tengah papan itu rebutan semua orang. Awali dengan Pion tengah, dari sana bidakmu punya jalan ke mana-mana.</p></div>
+        <p>Empat kotak di tengah papan (d4, d5, e4, e5) itu rebutan semua orang, karena bidak di tengah punya jalan terbanyak. Awali dengan Pion tengah, misalnya Pion Raja maju dua kotak, itu pembuka paling klasik di dunia.</p></div>
       <div class="tcard"><h4>2. Kembangkan Bidak</h4>
-        <p>Keluarkan Kuda dan Gajahmu di beberapa langkah pertama. Jangan jalan dengan bidak yang sama berulang-ulang sementara yang lain masih tidur di baris belakang.</p></div>
+        <p>Keluarkan Kuda dan Gajahmu di beberapa langkah pertama, Kuda biasanya sebelum Gajah. Jangan jalan dengan bidak yang sama berulang-ulang, dan jangan memakan apa pun yang membuat bidak kecilmu tertukar rugi, sementara bidak lain masih tidur di baris belakang.</p></div>
       <div class="tcard"><h4>3. Amankan Raja</h4>
-        <p>Rokade lebih awal. Raja di tengah papan itu Raja yang gampang dikeroyok. Beres rokade, baru mikir menyerang.</p></div>
+        <p>Rokade lebih awal, idealnya sebelum langkah ke-10. Raja di tengah papan itu Raja yang gampang dikeroyok, apalagi kalau kolom tengah terbuka. Beres rokade dan semua bidak kecil keluar, baru mikir menyerang pakai Ratu dan Benteng.</p></div>
     </div>
 
     <p class="small center" style="max-width:560px;margin:26px auto 0">
@@ -134,7 +210,7 @@
 </footer>
 
 <script src="guard.js?v=3"></script>
-<script src="site.js?v=8"></script>
+<script src="site.js?v=9"></script>
 <script>
 (function(){
   var nav=document.getElementById('pagenav');
@@ -152,14 +228,13 @@
 /* ================= PAPAN LATIHAN ================= */
 (function(){
   var GLYPH={K:'\u265A',Q:'\u265B',R:'\u265C',B:'\u265D',N:'\u265E',P:'\u265F'};
-  var NAME={K:'Raja',Q:'Ratu',R:'Benteng',B:'Gajah',N:'Kuda',P:'Pion'};
   var INFO={
-    K:'<b>Raja.</b> Bergerak satu kotak ke segala arah: lurus, miring, semuanya boleh, tapi cuma satu langkah. Dia yang kamu jaga seumur permainan.',
-    Q:'<b>Ratu.</b> Bergerak lurus dan diagonal, sejauh apa pun selama jalannya kosong. Gabungan Benteng dan Gajah, bidak terkuat di papan.',
-    R:'<b>Benteng.</b> Bergerak lurus: maju, mundur, kiri, kanan, sejauh apa pun selama jalannya kosong.',
-    B:'<b>Gajah.</b> Bergerak diagonal sejauh apa pun. Gajah yang mulai di kotak pink akan selamanya bermain di kotak pink.',
-    N:'<b>Kuda.</b> Bergerak membentuk huruf L: dua kotak lurus, satu kotak belok. Satu-satunya bidak yang boleh melompati bidak lain.',
-    P:'<b>Pion.</b> Maju satu kotak ke depan, dari posisi awal boleh dua kotak, dan memakan secara diagonal ke depan. Nggak bisa mundur, jadi pikir dulu sebelum maju.'
+    K:'<b>Raja.</b> Satu kotak ke segala arah, delapan kotak di sekelilingnya. Dia boleh memakan bidak lawan tepat di sebelahnya, asal kotak itu tidak dijaga. Dia tidak pernah boleh masuk ke kotak yang sedang diserang.',
+    Q:'<b>Ratu.</b> Lurus dan diagonal sejauh apa pun selama jalan kosong: gabungan Benteng dan Gajah. Dari tengah papan dia menguasai 27 kotak. Titik menyala = jalan kosong, bingkai merah = bisa memakan.',
+    R:'<b>Benteng.</b> Lurus penuh: maju, mundur, kiri, kanan, sejauh apa pun. Dia berhenti di bidak pertamanya: kalau punya sendiri dia berhenti sebelumnya, kalau punya lawan dia berhenti di situ sambil memakan.',
+    B:'<b>Gajah.</b> Diagonal sejauh apa pun selama jalan kosong. Dia seumur hidup tinggal di warna kotak tempat dia lahir. Titik menyala = jalan kosong, bingkai merah = bisa memakan.',
+    N:'<b>Kuda.</b> Huruf L: dua kotak lurus lalu belok satu kotak, total 8 kemungkinan dari tengah papan. Satu-satunya bidak yang boleh melompati bidak lain, jadi bidak di antaranya tidak menghalangi sama sekali.',
+    P:'<b>Pion.</b> Jalan maju lurus satu kotak ke kotak kosong, dari posisi awal boleh dua kotak, dan TIDAK bisa mundur. Memakannya beda: hanya diagonal ke depan satu kotak. Lurus ke depan dia tidak bisa memakan, ada bidak di depannya dia berhenti.'
   };
   var START=[['bR','bN','bB','bQ','bK','bB','bN','bR'],
              ['bP','bP','bP','bP','bP','bP','bP','bP'],
@@ -169,6 +244,22 @@
              [null,null,null,null,null,null,null,null],
              ['wP','wP','wP','wP','wP','wP','wP','wP'],
              ['wR','wN','wB','wQ','wK','wB','wN','wR']];
+  function emptyBoard(){ var b=[]; for(var r=0;r<8;r++){ b.push([null,null,null,null,null,null,null,null]); } return b; }
+  /* posisi contoh per bidak, bidak utamanya Putih */
+  var DEMOS={
+    P:function(){ var b=emptyBoard(); b[4][4]='wP'; b[6][4]='wP'; b[3][3]='bP'; b[3][5]='bP'; return {b:b, sel:{r:4,c:4},
+      note:'<b>Contoh Pion.</b> Yang terpilih Pion Putih di e4: dia bisa maju ke e5, dan bisa memakan dua Pion hitam di diagonalnya (d5 dan f5). Klik juga Pion di e2, dia masih di posisi awal jadi boleh maju dua kotak sekaligus.'}; },
+    N:function(){ var b=emptyBoard(); b[4][3]='wN'; b[4][4]='wP'; b[4][2]='wP'; b[3][3]='wP'; b[5][3]='wP'; b[2][4]='bP'; return {b:b, sel:{r:4,c:3},
+      note:'<b>Contoh Kuda.</b> Kuda Putih di d4 dikelilingi Pionnya sendiri, tapi dia tetap punya semua 8 lompatan L-nya, termasuk memakan Pion hitam di e6. Bidak di antaranya tidak menghalangi sama sekali.'}; },
+    B:function(){ var b=emptyBoard(); b[4][3]='wB'; b[2][5]='wP'; b[6][1]='bP'; return {b:b, sel:{r:4,c:3},
+      note:'<b>Contoh Gajah.</b> Gajah di d4. Diagonal kanan atasnya tertutup Pionnya sendiri di f6, jadi dia berhenti sebelum itu. Diagonal kiri bawahnya terbuka sampai memakan Pion hitam di b2.'}; },
+    R:function(){ var b=emptyBoard(); b[4][3]='wR'; b[2][3]='wP'; b[4][6]='bP'; return {b:b, sel:{r:4,c:3},
+      note:'<b>Contoh Benteng.</b> Benteng di d4. Ke atas dia berhenti sebelum Pionnya sendiri di d6. Ke kanan dia jalan terus sampai memakan Pion hitam di g4. Ke bawah dan ke kiri jalannya kosong penuh.'}; },
+    Q:function(){ var b=emptyBoard(); b[4][3]='wQ'; b[2][5]='bP'; return {b:b, sel:{r:4,c:3},
+      note:'<b>Contoh Ratu.</b> Ratu di d4 menguasai semua garis lurus dan diagonal dari tengah papan, dan bisa memakan Pion hitam di f6. Hitung titiknya: 27 kotak. Ini kenapa dia senilai 9.'}; },
+    K:function(){ var b=emptyBoard(); b[4][3]='wK'; b[3][4]='bP'; return {b:b, sel:{r:4,c:3},
+      note:'<b>Contoh Raja.</b> Raja di d4 cuma bisa satu kotak ke segala arah, delapan kotak di sekelilingnya, termasuk memakan Pion hitam di e5 yang berdiri tepat di sebelahnya.'}; }
+  };
   var board, sel=null, moves=[];
   var boardEl=document.getElementById('board');
   var infoEl=document.getElementById('pieceInfo');
@@ -247,7 +338,7 @@
     sel={r:r,c:c};
     moves=computeMoves(r,c);
     var pc=board[r][c];
-    infoEl.innerHTML=INFO[pc[1]]+' Kotak yang menyala titik = jalan kosong, kotak berbingkai merah = bisa memakan bidak lawan di situ.';
+    infoEl.innerHTML=INFO[pc[1]];
     render();
   }
 
@@ -258,7 +349,6 @@
       if(mv){
         board[r][c]=board[sel.r][sel.c];
         board[sel.r][sel.c]=null;
-        /* promosi sederhana: pion sampai ujung jadi Ratu */
         if(board[r][c] && board[r][c][1]==='P' && (r===0||r===7)) board[r][c]=board[r][c][0]+'Q';
         sel=null; moves=[];
         infoEl.innerHTML='Nah, gitu geraknya. Klik bidak lain buat lihat jalannya, atau terus main-main di papan ini sesukamu.';
@@ -278,12 +368,24 @@
   }
   document.getElementById('resetBtn').addEventListener('click', reset);
 
+  document.querySelectorAll('[data-demo]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var d=DEMOS[btn.getAttribute('data-demo')]();
+      board=d.b; sel=null; moves=[];
+      infoEl.innerHTML=d.note;
+      select(d.sel.r, d.sel.c);
+      infoEl.innerHTML=d.note;
+      document.getElementById('board').scrollIntoView({behavior:'smooth', block:'center'});
+    });
+  });
+
   document.querySelectorAll('[data-show]').forEach(function(btn){
     btn.addEventListener('click', function(){
-      var t=btn.getAttribute('data-show');
-      for(var r=0;r<8;r++) for(var c=0;c<8;c++){
-        if(board[r][c]==='w'+t){ select(r,c); document.getElementById('board').scrollIntoView({behavior:'smooth', block:'center'}); return; }
-      }
+      var d=DEMOS[btn.getAttribute('data-show')]();
+      board=d.b; sel=null; moves=[];
+      select(d.sel.r, d.sel.c);
+      infoEl.innerHTML=d.note;
+      document.getElementById('board').scrollIntoView({behavior:'smooth', block:'center'});
     });
   });
 
