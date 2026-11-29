@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puisiku Untukmu — Pestapora Hadirmu</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="stylesheet" href="assets.css?v=3">
+<style>
+  /* halaman puisi Rafly: bait muncul satu-satu saat dibaca */
+  .poem .verse{opacity:0; transform:translateY(14px); transition:opacity .8s ease, transform .8s ease}
+  .poem .verse.in{opacity:1; transform:translateY(0)}
+  .poem-tools{display:flex; gap:10px; justify-content:center; align-items:center; margin-top:18px}
+  .poem-tools button{border:2px solid #e77ca2; background:#fff; color:#a53d64; cursor:pointer;
+    border-radius:999px; height:40px; padding:0 16px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px}
+  .poem-tools button:hover{background:#ffe3ee}
+  .poem-slot{max-width:520px; margin:26px auto 0}
+</style>
+</head>
+<body>
+
+<nav class="pagenav" id="pagenav"></nav>
+
+<main id="main">
+
+  <!-- ================= PUISI RAFLY ================= -->
+  <section class="sheet" style="--tilt:-.3deg">
+    <div class="tape tl"></div><div class="tape tr"></div>
+    <div class="kicker center">bab baru &middot; dariku</div>
+    <h2 class="center">Satu Puisi Dariku</h2>
+
+    <!-- DRAF PEMBUKA (Rexha: boleh diganti kata-katamu sendiri kapan saja) -->
+    <p class="small center" style="max-width:560px;margin:10px auto 0">
+      Kamu menulis lagu dan membacakan puisi untukku. Halaman ini giliranku:
+      satu puisi yang kutulis sendiri, khusus untuk halaman ini, khusus untukmu.
+    </p>
+
+    <div class="poem" id="myPoem" style="margin-top:26px">
+      <!--
+        TEKS PUISI ASLI REXHA DIPASANG DI SINI.
+        Satu bait = satu <p class="verse">...</p>, baris di dalam bait dipisah <br>.
+        Pasang apa adanya, kata per kata, jangan diubah.
+      -->
+      <div class="note p1 poem-slot" style="--r:-1deg">
+        Lembar ini sudah disiapkan untuk puisi asli Rafly.
+        Teks puisinya akan ditempel di sini apa adanya, bait demi bait.
+      </div>
+      <span class="closing">&mdash; Rafly</span>
+    </div>
+
+    <div class="poem-tools">
+      <button type="button" id="fontDown">A&minus; Huruf lebih kecil</button>
+      <button type="button" id="fontUp">A+ Huruf lebih besar</button>
+    </div>
+    <p class="small center" style="margin-top:12px">Atur ukuran hurufnya sampai nyaman dibaca pelan-pelan.</p>
+  </section>
+
+</main>
+
+<footer id="footer" style="display:none">
+  <div class="fh">Pestapora Hadirmu</div>
+  dibuat oleh Rafly, untuk Melia &middot; 2026
+</footer>
+
+<script src="guard.js?v=3"></script>
+<script src="site.js?v=7"></script>
+<script>
+(function(){
+  var nav=document.getElementById('pagenav');
+  var here='puisi-rafly.html';
+  PAGES.forEach(function(p){
+    var a=document.createElement('a');
+    a.href=p.href; a.textContent=p.mt;
+    if(p.href===here) a.className='here';
+    a.style.setProperty('--r',(Math.random()*3-1.5).toFixed(1)+'deg');
+    nav.appendChild(a);
+  });
+  nav.style.display='flex';
+})();
+
+/* bait puisi muncul satu-satu saat masuk layar */
+(function(){
+  var verses=document.querySelectorAll('#myPoem .verse');
+  if(!verses.length) return;
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  },{threshold:.3});
+  verses.forEach(function(v){ io.observe(v); });
+})();
+
+/* pengatur ukuran huruf puisi */
+(function(){
+  var poem=document.getElementById('myPoem');
+  var scale=1;
+  function apply(){
+    poem.querySelectorAll('.verse').forEach(function(v){
+      v.style.fontSize='calc(clamp(18px,3.8vw,22px) * '+scale+')';
+    });
+  }
+  document.getElementById('fontUp').addEventListener('click', function(){
+    scale=Math.min(1.4, +(scale+0.1).toFixed(2)); apply();
+  });
+  document.getElementById('fontDown').addEventListener('click', function(){
+    scale=Math.max(0.8, +(scale-0.1).toFixed(2)); apply();
+  });
+})();
+</script>
+</body>
+</html>
