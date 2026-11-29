@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taman Kupu-Kupu — Pestapora Hadirmu</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="stylesheet" href="assets.css?v=3">
+<style>
+  .hud{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:18px}
+  .hud .box{background:#fff; border:2px solid #f2a7c3; border-radius:14px; padding:8px 18px;
+    font-family:'Quicksand',sans-serif; font-weight:700; color:#70424f; font-size:16px; min-width:110px; text-align:center}
+  .hud .box span{display:block; font-family:'Fraunces',serif; font-size:24px; color:#a53d64}
+  #arena{position:relative; height:min(62vh,520px); min-height:360px; margin-top:20px; border-radius:16px; overflow:hidden;
+    background:linear-gradient(180deg,#ffe9f3 0%,#fff6ec 62%,#ffe3ee 100%); border:2px solid #f7c3d8;
+    box-shadow:inset 0 0 0 4px #fff8; touch-action:manipulation}
+  .flowerbed{position:absolute; left:0; right:0; bottom:0; height:54px; pointer-events:none;
+    background:radial-gradient(circle at 6% 70%, #e77ca2 7px, transparent 8px),
+               radial-gradient(circle at 16% 40%, #f6c453 6px, transparent 7px),
+               radial-gradient(circle at 27% 75%, #d9577f 7px, transparent 8px),
+               radial-gradient(circle at 40% 45%, #f2a7c3 6px, transparent 7px),
+               radial-gradient(circle at 55% 72%, #e77ca2 7px, transparent 8px),
+               radial-gradient(circle at 68% 42%, #f6c453 6px, transparent 7px),
+               radial-gradient(circle at 80% 74%, #d9577f 7px, transparent 8px),
+               radial-gradient(circle at 92% 48%, #f2a7c3 6px, transparent 7px),
+               linear-gradient(180deg, transparent, #ffd9e8)}
+  .bfly{position:absolute; width:54px; height:44px; margin:-22px 0 0 -27px; cursor:pointer; z-index:3;
+    filter:drop-shadow(0 4px 5px rgba(165,61,100,.25)); -webkit-tap-highlight-color:transparent}
+  .bfly svg{width:100%; height:100%; overflow:visible}
+  .bfly .wl{transform-origin:50px 42px; animation:flapL .28s ease-in-out infinite alternate}
+  .bfly .wr{transform-origin:50px 42px; animation:flapR .28s ease-in-out infinite alternate}
+  @keyframes flapL{from{transform:scaleX(1)}to{transform:scaleX(.45)}}
+  @keyframes flapR{from{transform:scaleX(1)}to{transform:scaleX(.45)}}
+  .pop{position:absolute; z-index:5; font-family:'Caveat',cursive; font-size:26px; font-weight:700; color:#a53d64;
+    pointer-events:none; animation:popUp .8s ease-out forwards}
+  @keyframes popUp{from{opacity:1; transform:translateY(0) scale(1)}to{opacity:0; transform:translateY(-44px) scale(1.25)}}
+  .overlay{position:absolute; inset:0; z-index:6; display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center;
+    background:rgba(255,246,248,.82); text-align:center; padding:20px}
+  .overlay h3{font-family:'Fraunces',serif; color:#70424f; font-size:clamp(24px,5vw,32px); margin:0}
+  .overlay p{font-family:'Quicksand',sans-serif; color:#6f5a4e; font-weight:600; max-width:420px; margin:0}
+  .bigbtn{border:none; cursor:pointer; border-radius:999px; padding:0 30px; height:54px;
+    background:linear-gradient(135deg,#f2a7c3,#d9577f); color:#fff; font-family:'Quicksand',sans-serif; font-weight:700; font-size:17px;
+    box-shadow:0 8px 18px rgba(217,87,127,.3)}
+  .bigbtn:hover{transform:scale(1.04)}
+  .gone{display:none !important}
+</style>
+</head>
+<body>
+
+<nav class="pagenav" id="pagenav"></nav>
+
+<main id="main">
+  <section class="sheet" style="--tilt:-.3deg">
+    <div class="tape tl"></div><div class="tape tr"></div>
+    <div class="kicker center">bab main-main</div>
+    <h2 class="center">Taman Kupu-Kupu</h2>
+    <p class="small center" style="max-width:560px;margin:10px auto 0">
+      Satu taman kecil buat kamu. Tangkap kupu-kupunya sebelum waktunya habis.
+      Yang pink biasa dapat 1 poin, yang <b style="color:#b8860b">emas</b> langka dapat 5 poin. Jangan tangkap lebahnya, poinmu kurang 3.
+    </p>
+
+    <div class="hud">
+      <div class="box">Skor<span id="score">0</span></div>
+      <div class="box">Waktu<span id="time">60</span></div>
+      <div class="box">Terbaik<span id="best">0</span></div>
+    </div>
+
+    <div id="arena">
+      <div class="flowerbed"></div>
+      <div class="overlay" id="startOverlay">
+        <h3>Siap berburu kupu-kupu?</h3>
+        <p>Waktumu 60 detik. Kupu-kupu makin lama makin gesit. Klik atau sentuh kupu-kupunya buat menangkap.</p>
+        <button class="bigbtn" id="startBtn">Mulai Main</button>
+      </div>
+      <div class="overlay gone" id="endOverlay">
+        <h3 id="endTitle">Waktu habis</h3>
+        <p id="endMsg"></p>
+        <button class="bigbtn" id="againBtn">Main Lagi</button>
+      </div>
+    </div>
+
+    <p class="small center" style="margin-top:14px">Skor terbaikmu tersimpan selama halaman ini terbuka. Tantangannya: bisa lewat 40 poin nggak?</p>
+  </section>
+</main>
+
+<footer id="footer" style="display:none">
+  <div class="fh">Pestapora Hadirmu</div>
+  dibuat oleh Rafly, untuk Melia &middot; 2026
+</footer>
+
+<script src="guard.js?v=3"></script>
+<script src="site.js?v=8"></script>
+<script>
+(function(){
+  var nav=document.getElementById('pagenav');
+  var here='game.html';
+  PAGES.forEach(function(p){
+    var a=document.createElement('a');
+    a.href=p.href; a.textContent=p.mt;
+    if(p.href===here) a.className='here';
+    a.style.setProperty('--r',(Math.random()*3-1.5).toFixed(1)+'deg');
+    nav.appendChild(a);
+  });
+  nav.style.display='flex';
+})();
+
+/* ================= GAME KUPU-KUPU ================= */
+(function(){
+  var arena=document.getElementById('arena');
+  var scoreEl=document.getElementById('score');
+  var timeEl=document.getElementById('time');
+  var bestEl=document.getElementById('best');
+  var startOverlay=document.getElementById('startOverlay');
+  var endOverlay=document.getElementById('endOverlay');
+  var endMsg=document.getElementById('endMsg');
+
+  var PINK=['#e77ca2','#d9577f','#f2a7c3','#c94f7c'];
+  var playing=false, score=0, best=0, timeLeft=60, timerId=null, rafId=null, lastSpawn=0;
+  var flies=[];
+
+  function butterflySVG(color, gold){
+    var c1=gold?'#f6c453':color, c2=gold?'#e8a91c':color;
+    return '<svg viewBox="0 0 100 84">'
+      +'<g class="wl"><ellipse cx="26" cy="30" rx="24" ry="17" fill="'+c1+'" opacity=".92" transform="rotate(-24 26 30)"/>'
+      +'<ellipse cx="30" cy="56" rx="17" ry="12" fill="'+c2+'" opacity=".8" transform="rotate(18 30 56)"/></g>'
+      +'<g class="wr"><ellipse cx="74" cy="30" rx="24" ry="17" fill="'+c1+'" opacity=".92" transform="rotate(24 74 30)"/>'
+      +'<ellipse cx="70" cy="56" rx="17" ry="12" fill="'+c2+'" opacity=".8" transform="rotate(-18 70 56)"/></g>'
+      +'<ellipse cx="50" cy="44" rx="5" ry="19" fill="#5b3a44"/>'
+      +'<path d="M47 27 Q40 12 31 9 M53 27 Q60 12 69 9" stroke="#5b3a44" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+      +'<circle cx="50" cy="24" r="6" fill="#5b3a44"/></svg>';
+  }
+  function beeSVG(){
+    return '<svg viewBox="0 0 100 84"><ellipse cx="50" cy="48" rx="24" ry="17" fill="#f6c453"/>'
+      +'<path d="M40 33 v30 M52 31 v34 M64 35 v26" stroke="#5b3a44" stroke-width="6"/>'
+      +'<ellipse cx="38" cy="24" rx="15" ry="9" fill="#fff" opacity=".75" transform="rotate(-18 38 24)"/>'
+      +'<ellipse cx="62" cy="24" rx="15" ry="9" fill="#fff" opacity=".75" transform="rotate(18 62 24)"/>'
+      +'<circle cx="30" cy="46" r="3.4" fill="#5b3a44"/></svg>';
+  }
+
+  function spawn(){
+    var W=arena.clientWidth, H=arena.clientHeight;
+    var kind=Math.random();
+    var isBee=kind>0.86, gold=!isBee && kind>0.72;
+    var el=document.createElement('div');
+    el.className='bfly';
+    el.innerHTML=isBee?beeSVG():butterflySVG(PINK[Math.floor(Math.random()*PINK.length)], gold);
+    var size=isBee?46:(gold?48:44+Math.random()*22);
+    el.style.width=size+'px'; el.style.height=(size*0.82)+'px';
+    var f={el:el, bee:isBee, gold:gold,
+      x:30+Math.random()*(W-60), y:30+Math.random()*(H-110),
+      vx:(Math.random()*2-1), vy:(Math.random()*2-1),
+      ph:Math.random()*Math.PI*2,
+      sp:0.7+Math.random()*0.9 + (60-timeLeft)*0.012};
+    el.style.left=f.x+'px'; el.style.top=f.y+'px';
+    el.addEventListener('pointerdown', function(e){
+      e.preventDefault();
+      if(!playing) return;
+      catchFly(f);
+    });
+    arena.appendChild(el);
+    flies.push(f);
+  }
+
+  function popText(x,y,txt,color){
+    var p=document.createElement('div');
+    p.className='pop'; p.textContent=txt; p.style.color=color||'#a53d64';
+    p.style.left=x+'px'; p.style.top=y+'px';
+    arena.appendChild(p);
+    setTimeout(function(){ p.remove(); },820);
+  }
+
+  function catchFly(f){
+    if(f.bee){ score=Math.max(0,score-3); popText(f.x,f.y,'-3','#b3541e'); }
+    else if(f.gold){ score+=5; popText(f.x,f.y,'+5','#b8860b'); }
+    else { score+=1; popText(f.x,f.y,'+1'); }
+    scoreEl.textContent=score;
+    f.el.style.transition='transform .18s ease, opacity .18s ease';
+    f.el.style.transform='scale(1.5) rotate(20deg)'; f.el.style.opacity='0';
+    setTimeout(function(){ f.el.remove(); },190);
+    flies.splice(flies.indexOf(f),1);
+    spawn();
+  }
+
+  function step(t){
+    if(!playing) return;
+    var W=arena.clientWidth, H=arena.clientHeight;
+    flies.forEach(function(f){
+      f.ph+=0.03;
+      f.x+=(f.vx*f.sp)+Math.sin(f.ph)*0.7;
+      f.y+=(f.vy*f.sp)+Math.cos(f.ph*1.3)*0.55;
+      if(f.x<26){f.x=26; f.vx=Math.abs(f.vx);}
+      if(f.x>W-26){f.x=W-26; f.vx=-Math.abs(f.vx);}
+      if(f.y<24){f.y=24; f.vy=Math.abs(f.vy);}
+      if(f.y>H-70){f.y=H-70; f.vy=-Math.abs(f.vy);}
+      if(Math.random()<0.008){ f.vx=(Math.random()*2-1); f.vy=(Math.random()*2-1); }
+      f.el.style.left=f.x+'px'; f.el.style.top=f.y+'px';
+    });
+    if(t-lastSpawn>2600 && flies.length<9){ spawn(); lastSpawn=t; }
+    rafId=requestAnimationFrame(step);
+  }
+
+  function start(){
+    flies.forEach(function(f){ f.el.remove(); }); flies=[];
+    score=0; timeLeft=60;
+    scoreEl.textContent='0'; timeEl.textContent='60';
+    startOverlay.classList.add('gone'); endOverlay.classList.add('gone');
+    playing=true;
+    for(var i=0;i<6;i++) spawn();
+    lastSpawn=performance.now();
+    rafId=requestAnimationFrame(step);
+    timerId=setInterval(function(){
+      timeLeft--; timeEl.textContent=timeLeft;
+      if(timeLeft<=0) finish();
+    },1000);
+  }
+
+  function finish(){
+    playing=false;
+    clearInterval(timerId); cancelAnimationFrame(rafId);
+    if(score>best){ best=score; bestEl.textContent=best; }
+    var msg;
+    if(score>=40) msg='Skor '+score+'. Serius, kamu berbakat berburu kupu-kupu. Taman ini kalah.';
+    else if(score>=25) msg='Skor '+score+'. Lumayan banget. Kupu-kupunya sampai kewalahan.';
+    else if(score>=12) msg='Skor '+score+'. Awal yang bagus. Sekali lagi pasti lebih banyak.';
+    else msg='Skor '+score+'. Kupu-kupunya memang licik. Coba lagi, jangan menyerah.';
+    endMsg.textContent=msg;
+    endOverlay.classList.remove('gone');
+  }
+
+  document.getElementById('startBtn').addEventListener('click', start);
+  document.getElementById('againBtn').addEventListener('click', start);
+})();
+</script>
+</body>
+</html>

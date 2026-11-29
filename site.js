@@ -7,6 +7,8 @@ var PAGES = [
   {href:'album.html',        mi:'🎵', mt:'Album',       md:'enam lagunya Melia',   r:'1.5deg'},
   {href:'puisi.html', mi:'📜', mt:'Puisi & Sertifikat', md:'sajak & penghargaan', r:'-1.8deg'},
   {href:'puisi-rafly.html', mi:'✒️', mt:'Puisiku', md:'puisi buatan Rafly sendiri', r:'1.6deg'},
+  {href:'game.html', mi:'🦋', mt:'Kupu-Kupu', md:'game tangkap kupu-kupu', r:'-1.4deg'},
+  {href:'catur.html', mi:'♟️', mt:'Belajar Catur', md:'tutorial papan pink putih', r:'1.1deg'},
   {href:'pesan.html',  mi:'💌', mt:'Pesan & Surat', md:'lembar terakhir',    r:'1deg'},
   {href:'sertifikat.html', mi:'🏆', mt:'100 Sertifikat', md:'seratus, untuk Melia', r:'-1.2deg'}
 ];
