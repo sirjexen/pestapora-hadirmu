@@ -920,12 +920,7 @@
     return c;
   }
   function netStatus(txt){ var el=$('netStatus'); if(el) el.textContent=txt; }
-  function createRoom(){
-    if(typeof Peer==='undefined'){ netStatus('Mode online butuh internet buat menyambung (PeerJS tidak termuat). Coba refresh halaman ini.'); return; }
-    roomCode=makeCode(); mode='host'; humanRole='bat';
-    netStatus('Membuat room...');
-    try{ peer=new Peer('pestapora-uno-'+roomCode.toLowerCase()); }
-    catch(e){ netStatus('Gagal membuat room. Coba lagi.'); return; }
+  function wireHostPeer(){
     peer.on('open', function(){
       netStatus('Room jadi! Kode room: '+roomCode+' \u2014 kasih kode ini ke Melia buat gabung. Kamu tetap di halaman ini, room-nya terbuka begitu dia masuk.');
     });
@@ -945,35 +940,67 @@
       });
       conn.on('close', function(){ chatRaw('sys','Koneksi Melia terputus.'); setStatus('Koneksi terputus.'); });
     });
+    peer.on('disconnected', function(){
+      netStatus('Koneksi room sempat terputus, menyambung lagi otomatis... kode room tetap '+roomCode+', Melia bisa tetap pakai kode yang sama.');
+      try{ peer.reconnect(); }catch(e){}
+    });
     peer.on('error', function(err){
       if(err && err.type==='unavailable-id'){ createRoomRetry(); return; }
       netStatus('Ada kendala koneksi ('+(err?err.type:'?')+'). Coba buat room lagi.');
     });
   }
+  function createRoom(){
+    if(typeof Peer==='undefined'){ netStatus('Mode online butuh internet buat menyambung (PeerJS tidak termuat). Coba refresh halaman ini.'); return; }
+    if(peer){ try{ peer.destroy(); }catch(e){} peer=null; conn=null; }
+    roomCode=makeCode(); mode='host'; humanRole='bat';
+    netStatus('Membuat room...');
+    try{ peer=new Peer('pestapora-uno-'+roomCode.toLowerCase()); }
+    catch(e){ netStatus('Gagal membuat room. Coba lagi.'); return; }
+    wireHostPeer();
+  }
   function createRoomRetry(){
     try{ peer.destroy(); }catch(e){}
     roomCode=makeCode();
-    peer=new Peer('pestapora-uno-'+roomCode.toLowerCase());
-    peer.on('open', function(){ netStatus('Room jadi! Kode room: '+roomCode+' \u2014 kasih kode ini ke Melia buat gabung.'); });
+    netStatus('Membuat room...');
+    try{ peer=new Peer('pestapora-uno-'+roomCode.toLowerCase()); }
+    catch(e){ netStatus('Gagal membuat room. Coba lagi.'); return; }
+    wireHostPeer();
+  }
+  var joinTries=0;
+  function guestConnect(){
+    if(conn){ try{ conn.close(); }catch(e){} conn=null; }
+    conn=peer.connect('pestapora-uno-'+roomCode.toLowerCase(), {reliable:true});
+    conn.on('open', function(){ joinTries=0; enterRoomCommon(); });
+    conn.on('data', handleHostData);
+    conn.on('close', function(){ chatRaw('sys','Koneksi ke Batman terputus.'); setStatus('Koneksi terputus.'); });
   }
   function joinRoom(){
     var code=($('joinCode').value||'').trim().toUpperCase();
     if(code.length!==4){ netStatus('Kode room itu 4 huruf/angka. Cek lagi kodenya ya.'); return; }
     if(typeof Peer==='undefined'){ netStatus('Mode online butuh internet buat menyambung (PeerJS tidak termuat). Coba refresh halaman ini.'); return; }
-    roomCode=code; mode='guest'; humanRole='mel';
+    if(peer){ try{ peer.destroy(); }catch(e){} peer=null; conn=null; }
+    roomCode=code; mode='guest'; humanRole='mel'; joinTries=0;
     netStatus('Menyambung ke room '+code+'...');
     try{ peer=new Peer(); }catch(e){ netStatus('Gagal menyambung. Coba lagi.'); return; }
-    peer.on('open', function(){
-      conn=peer.connect('pestapora-uno-'+code.toLowerCase(), {reliable:true});
-      conn.on('open', function(){ enterRoomCommon(); });
-      conn.on('data', handleHostData);
-      conn.on('close', function(){ chatRaw('sys','Koneksi ke Batman terputus.'); setStatus('Koneksi terputus.'); });
-    });
+    peer.on('open', function(){ guestConnect(); });
+    peer.on('disconnected', function(){ try{ peer.reconnect(); }catch(e){} });
     peer.on('error', function(err){
-      if(err && err.type==='peer-unavailable') netStatus('Room '+code+' tidak ditemukan. Pastikan Batman sudah buat room dan kodenya benar.');
-      else netStatus('Ada kendala koneksi ('+(err?err.type:'?')+').');
+      if(err && err.type==='peer-unavailable'){
+        joinTries++;
+        if(joinTries<=5){
+          netStatus('Room '+roomCode+' belum ketemu, mencoba lagi ('+joinTries+'/5)... pastikan Batman masih membuka halaman room-nya.');
+          setTimeout(function(){ if(mode==='guest' && peer && !peer.destroyed && !(conn && conn.open)) guestConnect(); }, 1600);
+          return;
+        }
+        netStatus('Room '+roomCode+' tidak ditemukan setelah beberapa kali coba. Pastikan Batman sudah buat room, kodenya benar, dan halaman room-nya masih terbuka.');
+        return;
+      }
+      netStatus('Ada kendala koneksi ('+(err?err.type:'?')+').');
     });
   }
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState==='visible' && peer && peer.disconnected && !peer.destroyed){ try{ peer.reconnect(); }catch(e){} }
+  });
   function sendFreeChat(){
     var inp=$('chatInput'), txt=(inp.value||'').trim();
     if(!txt) return;
