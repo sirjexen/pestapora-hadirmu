@@ -51,7 +51,9 @@
   .stname{font-weight:700; color:#241a35; font-size:16px}
   .stbubble{margin-top:8px; background:#fff; border:2.5px solid #241a35; color:#2c1e26; border-radius:14px; padding:11px 14px; font-size:16.5px; font-weight:600; line-height:1.5; box-shadow:3px 3px 0 rgba(36,26,53,.85); opacity:0; transform:translateY(4px); transition:opacity .3s, transform .3s}
   .stbubble.show{opacity:1; transform:none}
-  .stfig .eye, .stfig .mo, .stfig .tongue, .stfig .browx, .stfig .steam, .stfig .thinkq, .stfig .blush, .stfig .spark, .stfig .zzz, .stfig .tear{display:none}
+  .stfig .eye, .stfig .mo, .stfig .tongue, .stfig .browx, .stfig .steam, .stfig .thinkq, .stfig .blush, .stfig .spark, .stfig .zzz, .stfig .tear, .stfig .flexarms{display:none}
+  .stfig.m-win .flexarms{display:block}
+  .stfig.m-win .stcards{display:none}
   .stfig.m-sleep .eye-sleep, .stfig.m-sleep .mo-flat, .stfig.m-sleep .zzz{display:block}
   .stfig.m-excited .eye-happy, .stfig.m-excited .mo-excited, .stfig.m-excited .spark{display:block}
   .stfig.m-win .spark{display:block}
@@ -339,6 +341,7 @@
           </g>
           <g class="spark"><path d="M40 30 L42.5 38 L50 40 L42.5 42 L40 50 L37.5 42 L30 40 L37.5 38 Z" fill="#ffd66e"/><path d="M182 22 L184 28.5 L190.5 30.5 L184 32.5 L182 39 L180 32.5 L173.5 30.5 L180 28.5 Z" fill="#ffd66e"/><path d="M188 74 L189.6 79.5 L195 81 L189.6 82.6 L188 88 L186.4 82.6 L181 81 L186.4 79.5 Z" fill="#f7c3d8"/></g>
           <g class="zzz"><text x="148" y="34" font-size="24" font-weight="700" fill="#aeb9ff" stroke="#241a35" stroke-width=".5">Z</text><text x="166" y="20" font-size="17" font-weight="700" fill="#aeb9ff" stroke="#241a35" stroke-width=".5">Z</text><text x="180" y="10" font-size="12" font-weight="700" fill="#aeb9ff" stroke="#241a35" stroke-width=".5">Z</text></g>
+          <g class="flexarms"><path d="M60 106 L36 106 L36 84" stroke="#241a35" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="47" cy="103" r="9" fill="#241a35"/><circle cx="36" cy="79" r="8" fill="#eda87e"/><path d="M160 106 L184 106 L184 84" stroke="#241a35" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="173" cy="103" r="9" fill="#241a35"/><circle cx="184" cy="79" r="8" fill="#eda87e"/></g>
           <ellipse cx="110" cy="128" rx="26" ry="15" fill="none" stroke="#ffd66e" stroke-width="3"/>
           <path d="M110 118 L113 123 C118 119 126 116 134 119 C131 122 130 125 131 129 C127 126 122 126 119 129 C116 131 113 131 110 129 C107 131 104 131 101 129 C98 126 93 126 89 129 C90 125 89 122 86 119 C94 116 102 119 107 123 Z" fill="#ffd66e"/>
         </svg>
@@ -435,6 +438,7 @@
   'use strict';
   /* ---------- avatar SVG dua peran ---------- */
   var BAT_SVG='<svg viewBox="0 0 120 120"><path d="M6 120 Q8 80 32 64 L88 64 Q112 80 114 120 L98 112 L88 120 L76 112 L64 120 L56 120 L44 112 L32 120 L22 112 Z" fill="url(#bg1)"/><path d="M36 8 L45 30 Q52 25 60 25 Q68 25 75 30 L84 8 L87 38 Q87 58 76 69 L44 69 Q33 58 33 38 Z" fill="url(#bg2)"/><path d="M38 37 L57 42" stroke="#0c0815" stroke-width="3.4" stroke-linecap="round"/><path d="M82 37 L63 42" stroke="#0c0815" stroke-width="3.4" stroke-linecap="round"/><path d="M40 42 L56 45.5 L54.5 49 L41 46.5 Z" fill="#f4fbff"/><path d="M80 42 L64 45.5 L65.5 49 L79 46.5 Z" fill="#f4fbff"/><path d="M43 54 Q60 48 77 54 Q75 66 60 67.5 Q45 66 43 54Z" fill="#eda87e"/><path d="M52 62.5 Q60 65 68 62.5" stroke="#9c5636" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="90" rx="18" ry="11" fill="#ffd66e"/><path d="M44 92 Q52 80 58 87 Q60 83 62 87 Q68 80 76 92 Q69 95 66 90 Q63 95 60 91 Q57 95 54 90 Q51 95 44 92Z" fill="#171221"/></svg>';
+  var BAT_FLEX_SVG=BAT_SVG.replace('</svg>', '<g><path d="M34 84 L16 84 L16 66" stroke="#241a35" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="25" cy="81" r="7" fill="#241a35"/><circle cx="16" cy="61" r="6.5" fill="#eda87e"/><path d="M86 84 L104 84 L104 66" stroke="#241a35" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="95" cy="81" r="7" fill="#241a35"/><circle cx="104" cy="61" r="6.5" fill="#eda87e"/></g></svg>');
   var MEL_SVG='<svg viewBox="0 0 120 120"><path d="M22 120 Q12 62 24 34 Q36 10 60 10 Q84 10 96 34 Q108 62 98 120 L84 120 Q90 86 82 60 L38 60 Q30 86 36 120 Z" fill="url(#mg1)"/><circle cx="60" cy="45" r="19" fill="#ffe3cb"/><path d="M41 43 Q39 24 60 23 Q81 24 79 43 Q74 31 66 33 Q61 27 54 32 Q46 30 41 43Z" fill="#40261d"/><path d="M45 25 L49 15 L55 22 L60 12 L65 22 L71 15 L75 25 L73 28 L47 28 Z" fill="#f6c453"/><circle cx="60" cy="21" r="2.6" fill="#e77ca2"/><circle cx="50" cy="23" r="1.7" fill="#ffffff"/><circle cx="70" cy="23" r="1.7" fill="#ffffff"/><path d="M88 26 L100 18 L99 31 Z M88 26 L101 33 L92 37 Z" fill="#d9577f"/><circle cx="88" cy="27" r="3.2" fill="#d9577f"/><ellipse cx="52" cy="46" rx="3.6" ry="5" fill="#38222e"/><ellipse cx="68" cy="46" rx="3.6" ry="5" fill="#38222e"/><circle cx="53.4" cy="43.8" r="1.5" fill="#ffffff"/><circle cx="69.4" cy="43.8" r="1.5" fill="#ffffff"/><circle cx="50.8" cy="48.6" r="0.9" fill="#ffffff" opacity="0.85"/><circle cx="66.8" cy="48.6" r="0.9" fill="#ffffff" opacity="0.85"/><path d="M47 41.5 Q52 38.5 57 41.5" stroke="#38222e" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M63 41.5 Q68 38.5 73 41.5" stroke="#38222e" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="45" cy="53" rx="4.4" ry="2.3" fill="#f28bb4" opacity="0.65"/><ellipse cx="75" cy="53" rx="4.4" ry="2.3" fill="#f28bb4" opacity="0.65"/><path d="M54.5 56 Q60 60.5 65.5 56" stroke="#a34a63" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M32 120 Q36 86 60 82 Q84 86 88 120 Z" fill="url(#mg2)"/><path d="M48 84 Q54 90 60 84 Q66 90 72 84 L72 88 Q60 95 48 88 Z" fill="#ffffff"/><circle cx="60" cy="93" r="2.2" fill="#f6c453"/><path d="M14 66 L16 72 L22 74 L16 76 L14 82 L12 76 L6 74 L12 72 Z" fill="#f7c3d8"/><path d="M102 84 L103.6 89 L109 90.6 L103.6 92.2 L102 97.6 L100.4 92.2 L95 90.6 L100.4 89 Z" fill="#ffd66e"/></svg>';
   document.querySelectorAll('[data-ava="bat"]').forEach(function(e){ e.innerHTML=BAT_SVG; });
   document.querySelectorAll('[data-ava="mel"]').forEach(function(e){ e.innerHTML=MEL_SVG; });
@@ -675,7 +679,7 @@
     var now=Date.now();
     var bc=handOf('bat').length, mc=handOf('mel').length;
     if(stPrevRound!==roundNo){
-      stPrevRound=roundNo; stPrevBat=bc; stPrevMel=mc; stLockUntil=0; stBombCount=0; stBurstUntil=0; stAngryUntil=0; stBeteUntil=0; stFlavorUntil=0;
+      stPrevRound=roundNo; stPrevBat=bc; stPrevMel=mc; stLockUntil=0; stBombCount=0; stBurstUntil=0; stAngryUntil=0; stBeteUntil=0; stFlavorUntil=0; stMelDrawStreak=0; stBatDrawStreak=0; stMelPlusStreak=0;
       stPrevTurn=turn; stPrevPd=pendingDraw; stLastActivity=now;
       var bb=$('stBubble'); if(bb){ bb.classList.remove('show'); bb.textContent=''; }
     } else {
@@ -693,8 +697,18 @@
         }
         else if(dm>=5) burst('excited', pick(STAGE_LINES.excited), 2400);
         else if(dm>=3) burst('tease', pick(STAGE_LINES.tease), 2200);
-        else if(db===1){ if(Math.random()<0.6) flavor('bete', pick(BAT_DRAW_LINES), 1500); }
-        else if(dm===1){ if(Math.random()<0.5) flavor('tease', pick(MEL_DRAW_LINES), 1500); }
+        else if(db===1){
+          stBatDrawStreak++;
+          if(stBatDrawStreak>=3) flavor('angry', pick(BAT_DRAW_TIERS[2]), 2200);
+          else if(stBatDrawStreak===2) flavor('bete', pick(BAT_DRAW_TIERS[1]), 1800);
+          else if(Math.random()<0.6) flavor('bete', pick(BAT_DRAW_TIERS[0]), 1500);
+        }
+        else if(dm===1){
+          stMelDrawStreak++;
+          if(stMelDrawStreak>=3) flavor('excited', pick(MEL_DRAW_TIERS[2]), 2200);
+          else if(stMelDrawStreak===2) flavor('tease', pick(MEL_DRAW_TIERS[1]), 1800);
+          else if(Math.random()<0.5) flavor('tease', pick(MEL_DRAW_TIERS[0]), 1500);
+        }
       }
       stPrevBat=bc; stPrevMel=mc; stPrevTurn=turn; stPrevPd=pendingDraw;
     }
@@ -842,18 +856,43 @@
     rev:['Kita putar arahnya. Biar adil.', 'Balik arah.'],
     d2:['Dua buatmu. Jangan bilang aku tidak pernah memberi.', '+2. Hadiah kecil.']
   };
-  var BAT_DRAW_LINES=['Tidak ada yang cocok. Memalukan.', 'Terpaksa ambil. Jangan ceritakan ini ke siapa-siapa.'];
-  var MEL_DRAW_LINES=['Tidak punya, ya?', 'Ambil dulu sana. Aku tunggu.'];
+  var MEL_DRAW_TIERS=[
+    ['Tidak punya, ya?', 'Ambil dulu sana. Aku tunggu.'],
+    ['Ambil lagi? Koleksi kartu rupanya.', 'Kedua kalinya. Tangannya makin berat saja.'],
+    ['Tiga kali ambil. Ini main Uno atau lagi belanja kartu?', 'Sudah, ambil semua saja sekalian. Biar puas.']
+  ];
+  var BAT_DRAW_TIERS=[
+    ['Tidak ada yang cocok. Memalukan.', 'Terpaksa ambil. Jangan ceritakan ini ke siapa-siapa.'],
+    ['Kedua kalinya aku ambil. Jangan tertawa.', 'Lagi. Kartu-kartu ini bersekongkol melawanku.'],
+    ['Tiga kali. Cukup. Tidak ada yang lihat, kan?', 'Ini bukan strategi lagi. Ini memalukan.']
+  ];
+  var MEL_PLUS_TIERS=[
+    ['Lagi-lagi plus. Ini sudah jadi kebiasaan.', 'Plus kedua. Aku mulai hafal polanya.'],
+    ['Plus ketiga. Baik. Perang kita mulai sekarang.', 'Sudah kuduga. Tuan Putri dan kartu plus andalannya.']
+  ];
+  var STACK_LINES={
+    batLose:['Kalah adu plus. Ini dicatat baik-baik.', 'Baik. Kau menang adu kartunya. Kali ini.'],
+    melLose:['Jangan macem-macem. Makanya, adu plus sama Batman itu mahal.', 'Kalah adu kartu, kan. Sudah kubilang jangan macem-macem.']
+  };
+  var stMelDrawStreak=0, stBatDrawStreak=0, stMelPlusStreak=0;
   function reactToPlay(role, cd){
     if(!roundActive) return;
     if(role==='mel'){
-      if(cd.t==='wd4'){ burst(stBombCount>=1?'angry':'shock', pick(MEL_PLAY_LINES.wd4), 2000); return; }
-      if(cd.t==='d2'){ burst('shock', pick(MEL_PLAY_LINES.d2), 1700); return; }
+      stMelDrawStreak=0;
+      if(cd.t==='wd4' || cd.t==='d2'){
+        stMelPlusStreak++;
+        if(stMelPlusStreak>=3){ burst('angry', pick(MEL_PLUS_TIERS[1]), 2200); return; }
+        if(stMelPlusStreak===2){ burst('angry', pick(MEL_PLUS_TIERS[0]), 2000); return; }
+        if(cd.t==='wd4'){ burst(stBombCount>=1?'angry':'shock', pick(MEL_PLAY_LINES.wd4), 2000); return; }
+        burst('shock', pick(MEL_PLAY_LINES.d2), 1700); return;
+      }
+      stMelPlusStreak=0;
       if(cd.t==='wild'){ burst('bete', pick(MEL_PLAY_LINES.wild), 1800); return; }
       if(cd.t==='skip'){ burst('bete', pick(MEL_PLAY_LINES.skip), 1800); return; }
       if(cd.t==='rev'){ burst('bete', pick(MEL_PLAY_LINES.rev), 1800); return; }
       if(handOf('mel').length===1){ burst('shock', pick(MEL_PLAY_LINES.uno), 2000); return; }
     } else if(role==='bat'){
+      stBatDrawStreak=0;
       if(cd.t==='skip' && Math.random()<0.6){ burst('tease', pick(BAT_PLAY_LINES.skip), 1600); return; }
       if(cd.t==='rev' && Math.random()<0.6){ burst('tease', pick(BAT_PLAY_LINES.rev), 1600); return; }
       if(cd.t==='d2' && Math.random()<0.6){ burst('tease', pick(BAT_PLAY_LINES.d2), 1600); return; }
@@ -909,6 +948,10 @@
     if(n>=8){ tableBox.classList.add('shakeit'); setTimeout(function(){ tableBox.classList.remove('shakeit'); }, 620); spawnFloat('\uD83D\uDCA5'); chat('sys', '+'+n+' kartu diambil sekaligus. Mejanya sampai bergetar.'); }
     chat('sys', nameOf(role)+' menerima hukumannya: ambil '+n+' kartu dan kehilangan giliran.');
     endTurnAfterAction(role, true);
+    if(n>=6){
+      if(role==='bat') burst('angry', pick(STACK_LINES.batLose), 2400);
+      else burst('excited', pick(STACK_LINES.melLose), 2400);
+    }
   }
   acceptBtn.addEventListener('click', function(){
     if(mode==='guest'){ if(roundActive && turn===humanRole && pendingDraw>0) sendNet({type:'act', act:'accept'}); return; }
@@ -1038,7 +1081,7 @@
     else spawnFloat(winner==='bat'?'\uD83E\uDD87':'\uD83D\uDC94');
   }
   function showEndModal(winner, pts){
-    $('endAva').innerHTML= winner==='bat'? BAT_SVG : MEL_SVG;
+    $('endAva').innerHTML= winner==='bat'? BAT_FLEX_SVG : MEL_SVG;
     $('endTitle').textContent= nameOf(winner)+' Menang Ronde '+roundNo+'!';
     if(winner===humanRole){
       $('endText').textContent='Kartumu habis duluan. Kamu dapat '+pts+' poin dari sisa kartu lawan. Skor total sekarang: Batman '+scores.bat+' lawan Melia '+scores.mel+'. Menang ronde: Batman '+wins.bat+', Melia '+wins.mel+'.';
