@@ -980,7 +980,8 @@
       setStatus('Kartu itu nggak bisa dimainkan. Giliran pindah.');
       render();
       busy=true;
-      setTimeout(function(){ endTurnAfterAction(humanRole, true); }, 750);
+      var rnHuman=roundNo;
+      setTimeout(function(){ if(roundNo===rnHuman && roundActive) endTurnAfterAction(humanRole, true); }, 750);
     }
   });
   passBtn.addEventListener('click', function(){
@@ -998,7 +999,7 @@
     return bestC;
   }
   function aiTurn(){
-    if(!roundActive) return;
+    if(!roundActive || mode!=='ai' || turn!==aiRole()) return;
     var role=aiRole(), hand=handOf(role);
     if(pendingDraw>0){
       var stackIdx=-1;
@@ -1030,7 +1031,10 @@
       var nh=handOf(role), last=nh[nh.length-1];
       render();
       if(playable(last)){
+        var rnDraw=roundNo;
         setTimeout(function(){
+          if(roundNo!==rnDraw || !roundActive || turn!==role) return;
+          if(nh[nh.length-1]!==last) return;
           nh.splice(nh.length-1,1); sfx.play();
           finishPlay(role, last, last.c==='w'? aiChooseColor() : last.c);
         }, 800);
