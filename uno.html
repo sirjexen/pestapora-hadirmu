@@ -13,22 +13,22 @@
   .role{border-radius:16px; padding:22px 18px; text-align:center; cursor:pointer; border:3px solid transparent;
     transition:transform .25s ease, box-shadow .25s ease; font-family:'Quicksand',sans-serif}
   .role:hover{transform:translateY(-5px) scale(1.02)}
-  .role.bat{background:linear-gradient(160deg,#241a30,#100c18); color:#f3e9d2; box-shadow:0 14px 28px rgba(20,16,31,.35)}
-  .role.bat:hover{box-shadow:0 20px 36px rgba(20,16,31,.5)}
-  .role.mel{background:linear-gradient(160deg,#fff0f5,#ffd9e8); color:#70424f; box-shadow:0 14px 28px rgba(217,87,127,.25)}
+  .role.rbat{background:linear-gradient(160deg,#241a30,#100c18); color:#f3e9d2; box-shadow:0 14px 28px rgba(20,16,31,.35)}
+  .role.rbat:hover{box-shadow:0 20px 36px rgba(20,16,31,.5)}
+  .role.rmel{background:linear-gradient(160deg,#fff0f5,#ffd9e8); color:#70424f; box-shadow:0 14px 28px rgba(217,87,127,.25)}
   .role .ava{width:92px; height:92px; margin:0 auto 10px}
   .role h3{font-family:'Fraunces',serif; font-size:24px; margin:4px 0}
   .role p{font-weight:600; font-size:14.5px; line-height:1.6; margin:0}
   .role .tag{display:inline-block; margin-top:10px; border-radius:999px; padding:4px 14px; font-weight:700; font-size:13px}
-  .role.bat .tag{background:#ffd66e; color:#241a30}
-  .role.mel .tag{background:#d9577f; color:#fff}
+  .role.rbat .tag{background:#ffd66e; color:#241a30}
+  .role.rmel .tag{background:#d9577f; color:#fff}
 
   /* ===== room & meja ===== */
   .roomhead{display:flex; gap:14px; flex-wrap:wrap; align-items:stretch; justify-content:center; margin-top:20px}
   .seat{flex:1 1 200px; max-width:300px; border-radius:14px; padding:12px 14px; display:flex; gap:12px; align-items:center;
     font-family:'Quicksand',sans-serif; font-weight:700}
-  .seat.bat{background:#241a30; color:#f3e9d2}
-  .seat.mel{background:#ffe3ee; color:#70424f}
+  .seat.rbat{background:#241a30; color:#f3e9d2}
+  .seat.rmel{background:#ffe3ee; color:#70424f}
   .seat .ava{width:52px; height:52px; flex:0 0 auto}
   .seat .who{font-size:13px; opacity:.75; font-weight:600}
   .seat .nm{font-family:'Fraunces',serif; font-size:19px}
@@ -77,21 +77,21 @@
   .card .cor.tl{top:5px; left:6px}
   .card .cor.br{bottom:5px; right:6px; transform:rotate(180deg)}
   /* tema Batman: hitam pekat, oval arang, simbol menyala, aksen emas */
-  .card.bat{background:linear-gradient(150deg,#2b2140,#0f0b16); border:2px solid #574a75}
-  .card.bat .oval{background:#1d1628; box-shadow:inset 0 0 0 2px rgba(255,214,110,.35)}
-  .card.bat .cor{color:#ffd66e}
+  .card.rbat{background:linear-gradient(150deg,#2b2140,#0f0b16); border:2px solid #574a75}
+  .card.rbat .oval{background:#1d1628; box-shadow:inset 0 0 0 2px rgba(255,214,110,.35)}
+  .card.rbat .cor{color:#ffd66e}
   /* tema Melia: krem pink lembut, oval putih, aksen pita */
-  .card.mel{background:linear-gradient(150deg,#fff8fa,#ffd9e8); border:2px solid #f2a7c3}
-  .card.mel .oval{background:#ffffff; box-shadow:inset 0 0 0 2px #f7c3d8}
-  .card.mel .cor{color:#a53d64}
+  .card.rmel{background:linear-gradient(150deg,#fff8fa,#ffd9e8); border:2px solid #f2a7c3}
+  .card.rmel .oval{background:#ffffff; box-shadow:inset 0 0 0 2px #f7c3d8}
+  .card.rmel .cor{color:#a53d64}
   /* warna fungsi uno */
   .col-r{color:#e0483e}.col-y{color:#d9930d}.col-g{color:#2f9e44}.col-b{color:#2f6fd0}
   .card.wildcard .oval{background:conic-gradient(#e0483e,#e8a91c,#2f9e44,#2f6fd0,#e0483e)}
   .card.wildcard .sym{color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.5)}
   /* punggung kartu */
   .card.back{display:flex; align-items:center; justify-content:center}
-  .card.back.bat{background:linear-gradient(150deg,#241a30,#0f0b16); border:2px solid #574a75}
-  .card.back.mel{background:linear-gradient(150deg,#ffd0e2,#f28bb4); border:2px solid #fff}
+  .card.back.rbat{background:linear-gradient(150deg,#241a30,#0f0b16); border:2px solid #574a75}
+  .card.back.rmel{background:linear-gradient(150deg,#ffd0e2,#f28bb4); border:2px solid #fff}
   .card.back svg{width:34px; height:34px}
   @keyframes playPop{0%{transform:scale(1.35) rotate(-7deg)}100%{transform:scale(1) rotate(0)}}
   .card.played{animation:playPop .3s ease}
@@ -109,8 +109,8 @@
   .bubble{max-width:82%; border-radius:14px; padding:8px 13px; margin:7px 0; font-family:'Quicksand',sans-serif;
     font-weight:600; font-size:14px; line-height:1.55; clear:both}
   .bubble .nm2{font-size:11.5px; font-weight:700; opacity:.7; display:block}
-  .bubble.bat{background:#241a30; color:#f3e9d2; float:left; border-bottom-left-radius:4px}
-  .bubble.mel{background:#ffe3ee; color:#70424f; float:right; border-bottom-right-radius:4px}
+  .bubble.rbat{background:#241a30; color:#f3e9d2; float:left; border-bottom-left-radius:4px}
+  .bubble.rmel{background:#ffe3ee; color:#70424f; float:right; border-bottom-right-radius:4px}
   .bubble.sys{background:#fff6ec; color:#6f5a4e; float:none; margin:7px auto; text-align:center; font-size:13px}
   .clearfix::after{content:""; display:block; clear:both}
 
@@ -145,13 +145,13 @@
       Sekarang mainnya di sini. Pilih dulu: kamu jadi siapa malam ini?
     </p>
     <div class="roles">
-      <div class="role bat" id="pickBat" role="button" tabindex="0">
+      <div class="role rbat" id="pickBat" role="button" tabindex="0">
         <div class="ava" data-ava="bat"></div>
         <h3>Batman</h3>
         <p>Rafly. Kartunya hitam pekat beraksen emas, mainnya dingin, mukanya datar, tapi kartunya suka ditahan di akhir.</p>
         <span class="tag">Main sebagai Batman</span>
       </div>
-      <div class="role mel" id="pickMel" role="button" tabindex="0">
+      <div class="role rmel" id="pickMel" role="button" tabindex="0">
         <div class="ava" data-ava="mel"></div>
         <h3>Melia</h3>
         <p>Tuan Putri. Kartunya pink lembut, mainnya tengil, dan dalam urusan Uno, rekornya melawan Batman itu menang.</p>
@@ -168,10 +168,10 @@
     <h2 class="center">Ruang Uno Malam</h2>
 
     <div class="roomhead">
-      <div class="seat bat" id="seatBat"><div class="ava" data-ava="bat"></div>
+      <div class="seat rbat" id="seatBat"><div class="ava" data-ava="bat"></div>
         <div><div class="who" id="whoBat">pemain</div><div class="nm">Batman</div><div class="who">Rafly &middot; kartu hitam</div></div></div>
       <div class="vs">vs</div>
-      <div class="seat mel" id="seatMel"><div class="ava" data-ava="mel"></div>
+      <div class="seat rmel" id="seatMel"><div class="ava" data-ava="mel"></div>
         <div><div class="who" id="whoMel">pemain</div><div class="nm">Melia</div><div class="who">Tuan Putri &middot; kartu pink</div></div></div>
     </div>
 
@@ -258,7 +258,7 @@
 </div>
 
 <script src="guard.js?v=3"></script>
-<script src="site.js?v=13"></script>
+<script src="site.js?v=14"></script>
 <script>
 (function(){
   var nav=document.getElementById('pagenav');
@@ -349,7 +349,7 @@
   var passBtn=$('passBtn'), holdBtn=$('holdBtn'), startRoundBtn=$('startRoundBtn');
 
   function aiRole(){ return humanRole==='bat'?'mel':'bat'; }
-  function themeOf(role){ return role; } /* kelas css tema sama dengan kode peran */
+  function themeOf(role){ return role==='bat'?'rbat':'rmel'; } /* kelas css tema sama dengan kode peran */
   function nameOf(role){ return role==='bat'?'Batman':'Melia'; }
   function handOf(role){ return players[role].hand; }
 
@@ -380,7 +380,7 @@
     var d=document.createElement('div');
     if(role==='sys'){ d.className='bubble sys'; d.textContent=text; }
     else {
-      d.className='bubble '+role;
+      d.className='bubble '+(role==='bat'?'rbat':'rmel');
       var nm=document.createElement('span'); nm.className='nm2'; nm.textContent=nameOf(role);
       d.appendChild(nm);
       d.appendChild(document.createTextNode(text));
@@ -399,16 +399,16 @@
     var s=document.createElement('span'); s.className='sym '+(cd.c==='w'?'':'col-'+cd.c); s.textContent=symOf(cd);
     ov.appendChild(s); d.appendChild(ov);
     var c1=document.createElement('span'); c1.className='cor tl '+(cd.c==='w'?'':'col-'+cd.c); c1.textContent=symOf(cd);
-    if(cd.c==='w'){ c1.style.color= theme==='bat' ? '#ffd66e' : '#a53d64'; }
+    if(cd.c==='w'){ c1.style.color= theme==='rbat' ? '#ffd66e' : '#a53d64'; }
     var c2=document.createElement('span'); c2.className='cor br '+(cd.c==='w'?'':'col-'+cd.c); c2.textContent=symOf(cd);
-    if(cd.c==='w'){ c2.style.color= theme==='bat' ? '#ffd66e' : '#a53d64'; }
+    if(cd.c==='w'){ c2.style.color= theme==='rbat' ? '#ffd66e' : '#a53d64'; }
     d.appendChild(c1); d.appendChild(c2);
     return d;
   }
   function backEl(theme, big){
     var d=document.createElement('div');
     d.className='card back '+theme+(big?' big':'');
-    d.innerHTML= theme==='bat'? BACK_BAT : BACK_MEL;
+    d.innerHTML= theme==='rbat'? BACK_BAT : BACK_MEL;
     return d;
   }
   function playable(cd){
