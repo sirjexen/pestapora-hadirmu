@@ -852,6 +852,14 @@ var ChessEngine=(function(){
     }
     return best;
   }
+  function positionKey(G){
+    var s='';
+    for(var i=0;i<64;i++) s+= G.b[i]||'.';
+    s+=G.turn;
+    s+= (G.cast.K?'K':'')+(G.cast.Q?'Q':'')+(G.cast.k?'k':'')+(G.cast.q?'q':'');
+    s+=G.ep;
+    return s;
+  }
   function insufficientMaterial(G){
     var rest=[];
     for(var i=0;i<64;i++){ var p=G.b[i]; if(p && typeOf(p)!=='K') rest.push(typeOf(p)); }
@@ -861,7 +869,7 @@ var ChessEngine=(function(){
   }
   return {newGame:newGame, parseFEN:parseFEN, legalMoves:legalMoves, make:make, unmake:unmake,
     inCheck:inCheck, chooseMove:chooseMove, perft:perft, insufficientMaterial:insufficientMaterial, typeOf:typeOf,
-    isAttacked:isAttacked, bestCapture:bestCapture, VAL:VAL};
+    isAttacked:isAttacked, bestCapture:bestCapture, VAL:VAL, positionKey:positionKey};
 })();
 /*ENGINE-END*/
 </script>
@@ -878,6 +886,23 @@ var ChessEngine=(function(){
   var winEl=document.getElementById('gwin');
   var G=null, level=1, herColor='w', viewSide='w', selected=-1, legalCache=[], gameOver=false, thinking=false, lastFrom=-1, lastTo=-1, moveLog=[];
   var pendingBlunder=null, missedBlunder=null;
+  var repCount={}, repStack=[];
+  function notePos(){
+    var k=CE.positionKey(G);
+    repStack.push(k);
+    repCount[k]=(repCount[k]||0)+1;
+    return repCount[k];
+  }
+  function unNotePos(){
+    var k=repStack.pop();
+    if(k && repCount[k]) repCount[k]--;
+  }
+  function repetitionDraw(){
+    gameOver=true;
+    setCst('sad', 'Posisi yang sama tiga kali. Bahkan Gotham pun benci pengulangan.');
+    showWin('REMIS', 'Posisi yang sama sudah berulang tiga kali, jadi partai ini remis. Tidak ada yang kalah, tidak ada yang menang.');
+    return true;
+  }
   function aiColor(){ return herColor==='w'?'b':'w'; }
   function sqName(i){ return 'abcdefgh'[i%8] + (((i/8)|0)+1); }
   function say(t){ statusEl.textContent=t; }
@@ -996,7 +1021,9 @@ var ChessEngine=(function(){
     moveLog.push(notation(m));
     lastFrom=m.from; lastTo=m.to;
     render();
+    var repH=notePos();
     if(endCheck()) return;
+    if(repH>=3){ repetitionDraw(); return; }
     if(tookBlunder) setCst('shock', LINES.tookBlunder);
     else if(m.promo) setCst('shock', LINES.promoHer);
     else if(CE.inCheck(G, aiColor())) setCst('shock', LINES.checkToMe);
@@ -1017,7 +1044,9 @@ var ChessEngine=(function(){
     moveLog.push(notation(m));
     lastFrom=m.from; lastTo=m.to;
     render();
+    var repB=notePos();
     if(endCheck()) return;
+    if(repB>=3){ repetitionDraw(); return; }
     var said=false;
     if(CE.inCheck(G, herColor)){ setCst('taunt', LINES.checkToHer); said=true; }
     else if(missedBlunder){
@@ -1039,8 +1068,10 @@ var ChessEngine=(function(){
     G=CE.newGame();
     selected=-1; legalCache=[]; gameOver=false; thinking=false; lastFrom=-1; lastTo=-1; moveLog=[];
     pendingBlunder=null; missedBlunder=null;
+    repCount={}; repStack=[];
     winEl.style.display='none';
     render();
+    notePos();
     setCst('idle', LINES.start[level]);
     if(aiColor()==='w'){
       say('Batman pegang Putih dan gerak duluan.');
@@ -1075,13 +1106,19 @@ var ChessEngine=(function(){
   document.getElementById('gundo').addEventListener('click', function(){
     if(thinking || !G || G.hist.length===0) return;
     var n=0;
-    while(G.hist.length>0 && n<2){ CE.unmake(G); moveLog.pop(); n++; if(G.turn===herColor) break; }
+    while(G.hist.length>0 && n<2){ CE.unmake(G); unNotePos(); moveLog.pop(); n++; if(G.turn===herColor) break; }
     gameOver=false; selected=-1; legalCache=[]; lastFrom=-1; lastTo=-1;
     pendingBlunder=null; missedBlunder=null;
     winEl.style.display='none';
     render();
     setCst('idle', 'Mundur. Tidak ada yang ingat langkah itu pernah ada.');
-    say('Giliranmu lagi.');
+    if(G.turn===aiColor()){
+      say('Jiwa Batman lagi mikir...');
+      thinking=true;
+      setTimeout(batMove, 650);
+    } else {
+      say('Giliranmu lagi.');
+    }
   });
   newGame();
 })();
