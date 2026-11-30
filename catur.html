@@ -58,33 +58,125 @@
   #gstatus{background:#241a35; color:#fdf6ec; border-radius:12px; padding:13px 18px; margin-top:16px;
     font-family:'Quicksand',sans-serif; font-weight:600; text-align:center; min-height:52px; line-height:1.55}
   #gstatus b{color:#ffd66e; font-family:'Fraunces',serif}
+
   /* ===== panggung Batman berekspresi ===== */
   .cststage{display:flex; gap:14px; align-items:flex-end; justify-content:center; margin:18px auto 2px; max-width:540px}
-  .cststage.gone{display:none}
-  .cstfig{width:168px; flex:0 0 auto; transform-origin:50% 92%}
-  .cstsvg{width:100%; height:auto; display:block; overflow:visible}
-  .cstside{max-width:280px; padding-bottom:16px}
-  .cstname{font-weight:700; color:#241a35; font-size:16px}
-  .cstbubble{margin-top:8px; background:#fff; border:2.5px solid #241a35; color:#2c1e26; border-radius:14px; padding:11px 14px; font-size:16.5px; font-weight:600; line-height:1.5; box-shadow:3px 3px 0 rgba(36,26,53,.85); opacity:0; transform:translateY(4px); transition:opacity .3s, transform .3s}
-  .cstbubble.show{opacity:1; transform:none}
-  .cstfig .eye, .cstfig .mo, .cstfig .tongue, .cstfig .browx, .cstfig .steam, .cstfig .thinkq, .cstfig .blush, .cstfig .spark, .cstfig .zzz, .cstfig .tear, .cstfig .flexarms{display:none}
-  .cstfig.m-win .flexarms{display:block}
-  .cstfig.m-win .stcards{display:none}
-  .cstfig.m-sleep .eye-sleep, .cstfig.m-sleep .mo-flat, .cstfig.m-sleep .zzz{display:block}
-  .cstfig.m-excited .eye-happy, .cstfig.m-excited .mo-excited, .cstfig.m-excited .spark{display:block}
-  .cstfig.m-win .spark{display:block}
-  .cstfig.m-sad .tear, .cstfig.m-lose .tear{display:block}
-  .cstfig.m-sleep{animation:cstNod 3.4s ease-in-out infinite}
-  .cstfig.m-excited{animation:cstExcited .7s ease-in-out infinite}
-  .cstfig .tear{animation:cstTear 1.8s ease-in infinite}
-  .cstfig .zzz{animation:cstZzz 2.6s ease-in-out infinite}
-  .cstfig .spark{animation:cstSparkle 1.1s ease-in-out infinite}
-  .cstfig .tongue{transform-box:fill-box; transform-origin:top center; animation:cstTongue 1.2s ease-in-out infinite}
-  @keyframes cstNod{0%,100%{transform:rotate(0) translateY(2px)}30%{transform:rotate(-3deg) translateY(5px)}55%{transform:rotate(-3.5deg) translateY(6px)}75%{transform:rotate(0) translateY(2px)}}
-  @keyframes cstExcited{0%,100%{transform:translateY(0) scale(1.04)}40%{transform:translateY(-10px) scale(1.07)}}
-  @keyframes cstTear{0%{transform:translateY(0); opacity:0}25%{opacity:1}80%{transform:translateY(9px); opacity:0}100%{transform:translateY(9px); opacity:0}}
-  @keyframes cstZzz{0%,100%{transform:translateY(0); opacity:.75}50%{transform:translateY(-5px); opacity:1}}
 
+  .cststage.gone{display:none}
+
+  .cstfig{width:168px; flex:0 0 auto; transform-origin:50% 92%}
+
+  .cstside{max-width:280px; padding-bottom:16px}
+
+  .cstname{font-weight:700; color:#241a35; font-size:16px}
+
+  .cstbubble{margin-top:8px; background:#fff; border:2.5px solid #241a35; color:#2c1e26; border-radius:14px; padding:11px 14px; font-size:16.5px; font-weight:600; line-height:1.5; box-shadow:3px 3px 0 rgba(36,26,53,.85); opacity:0; transform:translateY(4px); transition:opacity .3s, transform .3s}
+
+  .cstbubble.show{opacity:1; transform:none}
+
+  .cstfig .eye, .cstfig .mo, .cstfig .tongue, .cstfig .browx, .cstfig .steam, .cstfig .thinkq, .cstfig .blush, .cstfig .spark, .cstfig .zzz, .cstfig .tear, .cstfig .flexarms{display:none}
+
+  .cstfig.m-win .flexarms{display:block}
+
+  .cstfig.m-win .stcards{display:none}
+
+  .cstfig.m-sleep .eye-sleep, .cstfig.m-sleep .mo-flat, .cstfig.m-sleep .zzz{display:block}
+
+  .cstfig.m-excited .eye-happy, .cstfig.m-excited .mo-excited, .cstfig.m-excited .spark{display:block}
+
+  .cstfig.m-win .spark{display:block}
+
+  .cstfig.m-sad .tear, .cstfig.m-lose .tear{display:block}
+
+  .cstfig.m-sleep{animation:cstNod 3.4s ease-in-out infinite}
+
+  .cstfig.m-excited{animation:cstExcited .7s ease-in-out infinite}
+
+  .cstfig .tear{animation:cstTear 1.8s ease-in infinite}
+
+  .cstfig .zzz{animation:cstZzz 2.6s ease-in-out infinite}
+
+  .cstfig .spark{animation:cstSparkle 1.1s ease-in-out infinite}
+
+  .cstfig .tongue{transform-box:fill-box; transform-origin:top center; animation:cstTongue 1.2s ease-in-out infinite}
+
+  .cstfig.m-bete .eye-bete, .cstfig.m-bete .mo-flat{display:block}
+
+  .cstfig.m-angry .blush{display:block}
+
+  .cstfig.m-bete{animation:cstBreathe 4.2s ease-in-out infinite}
+
+  .cstfig .mo-angry{transform-box:fill-box; transform-origin:center}
+
+  .cstfig.m-angry .mo-angry{animation:cstGrumble .3s ease-in-out infinite}
+
+  .cstfig.m-idle .eye-norm, .cstfig.m-idle .mo-flat{display:block}
+
+  .cstfig.m-taunt .eye-smug, .cstfig.m-taunt .mo-grin{display:block}
+
+  .cstfig.m-tease .eye-smug, .cstfig.m-tease .mo-grin, .cstfig.m-tease .tongue{display:block}
+
+  .cstfig.m-sad .eye-sad, .cstfig.m-sad .mo-sad{display:block}
+
+  .cstfig.m-lose .eye-sad, .cstfig.m-lose .mo-sad{display:block}
+
+  .cstfig.m-shock .eye-shock, .cstfig.m-shock .mo-open{display:block}
+
+  .cstfig.m-win .eye-happy, .cstfig.m-win .mo-grin, .cstfig.m-win .tongue{display:block}
+
+  .cstfig.m-angry .eye-angry, .cstfig.m-angry .mo-angry, .cstfig.m-angry .brow-angry, .cstfig.m-angry .steam{display:block}
+
+  .cstfig.m-think .eye-think, .cstfig.m-think .mo-flat, .cstfig.m-think .thinkq{display:block}
+
+  .cstfig.m-idle{animation:cstBreathe 3.2s ease-in-out infinite}
+
+  .cstfig.m-taunt{animation:cstTaunt 1.1s ease-in-out infinite}
+
+  .cstfig.m-tease{animation:cstTaunt .9s ease-in-out infinite}
+
+  .cstfig.m-sad{animation:cstSad 3.6s ease-in-out infinite}
+
+  .cstfig.m-lose{animation:cstLose 4.4s ease-in-out infinite}
+
+  .cstfig.m-shock{animation:cstShake .45s linear 2}
+
+  .cstfig.m-win{animation:cstHop 1s ease-in-out infinite}
+
+  .cstfig.m-angry{animation:cstAngry .8s ease-in-out 2}
+
+  .cstfig.m-think{animation:cstThink 2.8s ease-in-out infinite}
+
+  .cstfig .steam{animation:cstSteam 1s ease-in-out infinite}
+
+  .cstfig .thinkq{animation:cstBob 1.6s ease-in-out infinite}
+
+  .cstfig .stcards{transition:transform .45s ease; transform-origin:165px 140px}
+
+  .cstfig.m-taunt .stcards, .cstfig.m-win .stcards, .cstfig.m-excited .stcards{transform:translateY(-16px) rotate(-5deg)}
+
+  .cstfig .sthead{transition:transform .45s ease; transform-origin:110px 60px}
+
+  .cstfig.m-sad .sthead{transform:translateY(3px)}
+
+  .cstfig.m-lose .sthead{transform:translateY(7px) rotate(-2deg)}
+
+@keyframes cstAngry{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.6deg) translateX(-2px)}75%{transform:rotate(1.6deg) translateX(2px)}}
+@keyframes cstBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes cstBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes cstExcited{0%,100%{transform:translateY(0) scale(1.04)}40%{transform:translateY(-10px) scale(1.07)}}
+@keyframes cstGrumble{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.6)}}
+@keyframes cstHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}}
+@keyframes cstLose{0%,100%{transform:translateY(5px) rotate(-2deg) scale(.9)}50%{transform:translateY(7px) rotate(-1deg) scale(.9)}}
+@keyframes cstNod{0%,100%{transform:rotate(0) translateY(2px)}30%{transform:rotate(-3deg) translateY(5px)}55%{transform:rotate(-3.5deg) translateY(6px)}75%{transform:rotate(0) translateY(2px)}}
+@keyframes cstSad{0%,100%{transform:translateY(3px) rotate(-1.6deg) scale(.94)}50%{transform:translateY(5px) rotate(-.6deg) scale(.94)}}
+@keyframes cstShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes cstSparkle{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes cstSteam{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes cstTaunt{0%,100%{transform:scale(1.05) rotate(-1.2deg)}50%{transform:scale(1.09) rotate(1.2deg) translateY(-2px)}}
+@keyframes cstTear{0%{transform:translateY(0); opacity:0}25%{opacity:1}80%{transform:translateY(9px); opacity:0}100%{transform:translateY(9px); opacity:0}}
+@keyframes cstThink{0%,100%{transform:rotate(1.6deg) translateY(0)}50%{transform:rotate(2.6deg) translateY(-2px)}}
+@keyframes cstTongue{0%,100%{transform:rotate(-2deg) scaleY(1)}50%{transform:rotate(2deg) scaleY(1.1)}}
+@keyframes cstZzz{0%,100%{transform:translateY(0); opacity:.75}50%{transform:translateY(-5px); opacity:1}}
   #gwin{position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px;
     background:rgba(36,26,53,.85); border-radius:10px; z-index:5; text-align:center; padding:18px}
   #gwinTitle{font-family:'Fraunces',serif; font-size:clamp(30px,8vw,46px); color:#ffd66e; letter-spacing:1px; line-height:1.1}
