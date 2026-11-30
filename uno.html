@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uno Malam — Pestapora Hadirmu</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="stylesheet" href="assets.css?v=3">
+<style>
+  /* ===== pilih peran ===== */
+  .roles{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:24px}
+  @media(max-width:560px){ .roles{grid-template-columns:1fr} }
+  .role{border-radius:16px; padding:22px 18px; text-align:center; cursor:pointer; border:3px solid transparent;
+    transition:transform .25s ease, box-shadow .25s ease; font-family:'Quicksand',sans-serif}
+  .role:hover{transform:translateY(-5px) scale(1.02)}
+  .role.bat{background:linear-gradient(160deg,#241a30,#100c18); color:#f3e9d2; box-shadow:0 14px 28px rgba(20,16,31,.35)}
+  .role.bat:hover{box-shadow:0 20px 36px rgba(20,16,31,.5)}
+  .role.mel{background:linear-gradient(160deg,#fff0f5,#ffd9e8); color:#70424f; box-shadow:0 14px 28px rgba(217,87,127,.25)}
+  .role .ava{width:92px; height:92px; margin:0 auto 10px}
+  .role h3{font-family:'Fraunces',serif; font-size:24px; margin:4px 0}
+  .role p{font-weight:600; font-size:14.5px; line-height:1.6; margin:0}
+  .role .tag{display:inline-block; margin-top:10px; border-radius:999px; padding:4px 14px; font-weight:700; font-size:13px}
+  .role.bat .tag{background:#ffd66e; color:#241a30}
+  .role.mel .tag{background:#d9577f; color:#fff}
+
+  /* ===== room & meja ===== */
+  .roomhead{display:flex; gap:14px; flex-wrap:wrap; align-items:stretch; justify-content:center; margin-top:20px}
+  .seat{flex:1 1 200px; max-width:300px; border-radius:14px; padding:12px 14px; display:flex; gap:12px; align-items:center;
+    font-family:'Quicksand',sans-serif; font-weight:700}
+  .seat.bat{background:#241a30; color:#f3e9d2}
+  .seat.mel{background:#ffe3ee; color:#70424f}
+  .seat .ava{width:52px; height:52px; flex:0 0 auto}
+  .seat .who{font-size:13px; opacity:.75; font-weight:600}
+  .seat .nm{font-family:'Fraunces',serif; font-size:19px}
+  .seat.turn{outline:3px solid #b8860b; outline-offset:2px}
+  .vs{align-self:center; font-family:'Caveat',cursive; font-size:28px; color:#a53d64}
+  .scorebar{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:14px}
+  .scorebar .sb{background:#fff; border:2px solid #f2a7c3; border-radius:12px; padding:6px 16px; text-align:center;
+    font-family:'Quicksand',sans-serif; font-weight:700; color:#70424f; font-size:13.5px}
+  .scorebar .sb span{display:block; font-family:'Fraunces',serif; font-size:20px; color:#a53d64}
+  .roomtools{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px}
+  .roomtools button, .ctlbtn{border:2px solid #e77ca2; background:#fff; color:#a53d64; cursor:pointer; border-radius:999px;
+    height:42px; padding:0 18px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px}
+  .roomtools button:hover, .ctlbtn:hover{background:#ffe3ee}
+  .ctlbtn.main{background:linear-gradient(135deg,#f2a7c3,#d9577f); color:#fff; border:none}
+  .ctlbtn:disabled{opacity:.45; cursor:default}
+
+  .table{margin-top:20px; border-radius:18px; padding:18px 12px 14px; position:relative;
+    background:radial-gradient(ellipse at 50% 40%, #3d5a49 0%, #2b4638 62%, #1f352a 100%);
+    box-shadow:inset 0 0 0 4px #6b4a2f, inset 0 0 60px rgba(0,0,0,.45)}
+  .hand{display:flex; justify-content:center; align-items:flex-end; min-height:104px; padding:6px 2px}
+  .hand .who2{position:absolute; font-family:'Caveat',cursive; color:#ffe9f3; font-size:18px}
+  .midrow{display:flex; gap:18px; align-items:center; justify-content:center; margin:8px 0; flex-wrap:wrap}
+  .pilebox{text-align:center}
+  .pilebox .cap{font-family:'Caveat',cursive; color:#ffe9f3; font-size:16px; margin-top:4px}
+  .curcolor{display:flex; flex-direction:column; align-items:center; gap:5px; font-family:'Quicksand',sans-serif;
+    font-weight:700; color:#ffe9f3; font-size:13px}
+  .curcolor .dot{width:34px; height:34px; border-radius:50%; border:3px solid #fff; box-shadow:0 3px 8px rgba(0,0,0,.4)}
+  #statusMsg{font-family:'Quicksand',sans-serif; font-weight:700; color:#fff; text-align:center; min-height:24px;
+    font-size:16px; text-shadow:0 2px 6px rgba(0,0,0,.5); padding:0 10px}
+  .controls{display:flex; gap:10px; justify-content:center; margin-top:10px; flex-wrap:wrap}
+
+  /* ===== kartu ===== */
+  .card{position:relative; width:62px; height:90px; border-radius:9px; flex:0 0 auto; margin-left:-16px;
+    box-shadow:0 4px 9px rgba(0,0,0,.35); transition:transform .18s ease, box-shadow .18s ease; overflow:hidden}
+  .card:first-child{margin-left:0}
+  .hand.mine .card{cursor:pointer}
+  .hand.mine .card.playable{transform:translateY(-10px); box-shadow:0 0 0 3px #ffd66e, 0 12px 18px rgba(0,0,0,.4)}
+  .hand.mine .card.playable:hover{transform:translateY(-20px) scale(1.06)}
+  .hand.mine .card.dim{filter:brightness(.72) saturate(.8)}
+  .card.big{width:74px; height:106px; margin-left:0}
+  .card .oval{position:absolute; inset:16% 9%; border-radius:50%; transform:rotate(-18deg);
+    display:flex; align-items:center; justify-content:center}
+  .card .sym{font-family:'Fraunces',serif; font-weight:900; font-size:29px; transform:rotate(18deg)}
+  .card.big .sym{font-size:35px}
+  .card .cor{position:absolute; font-family:'Fraunces',serif; font-weight:900; font-size:12.5px; line-height:1}
+  .card .cor.tl{top:5px; left:6px}
+  .card .cor.br{bottom:5px; right:6px; transform:rotate(180deg)}
+  /* tema Batman: hitam pekat, oval arang, simbol menyala, aksen emas */
+  .card.bat{background:linear-gradient(150deg,#2b2140,#0f0b16); border:2px solid #574a75}
+  .card.bat .oval{background:#1d1628; box-shadow:inset 0 0 0 2px rgba(255,214,110,.35)}
+  .card.bat .cor{color:#ffd66e}
+  /* tema Melia: krem pink lembut, oval putih, aksen pita */
+  .card.mel{background:linear-gradient(150deg,#fff8fa,#ffd9e8); border:2px solid #f2a7c3}
+  .card.mel .oval{background:#ffffff; box-shadow:inset 0 0 0 2px #f7c3d8}
+  .card.mel .cor{color:#a53d64}
+  /* warna fungsi uno */
+  .col-r{color:#e0483e}.col-y{color:#d9930d}.col-g{color:#2f9e44}.col-b{color:#2f6fd0}
+  .card.wildcard .oval{background:conic-gradient(#e0483e,#e8a91c,#2f9e44,#2f6fd0,#e0483e)}
+  .card.wildcard .sym{color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.5)}
+  /* punggung kartu */
+  .card.back{display:flex; align-items:center; justify-content:center}
+  .card.back.bat{background:linear-gradient(150deg,#241a30,#0f0b16); border:2px solid #574a75}
+  .card.back.mel{background:linear-gradient(150deg,#ffd0e2,#f28bb4); border:2px solid #fff}
+  .card.back svg{width:34px; height:34px}
+  @keyframes playPop{0%{transform:scale(1.35) rotate(-7deg)}100%{transform:scale(1) rotate(0)}}
+  .card.played{animation:playPop .3s ease}
+  @keyframes drawIn{0%{transform:translateY(-26px); opacity:.2}100%{transform:translateY(0); opacity:1}}
+  .card.drawn{animation:drawIn .3s ease}
+  @keyframes unoShake{0%,100%{transform:rotate(-3deg) scale(1)}50%{transform:rotate(3deg) scale(1.12)}}
+  .unobadge{display:none; font-family:'Fraunces',serif; font-weight:900; color:#ffd66e; font-size:30px;
+    text-shadow:0 2px 0 #a53d64, 0 4px 10px rgba(0,0,0,.5); animation:unoShake .5s ease infinite}
+  .unobadge.show{display:block}
+
+  /* ===== log telepon ===== */
+  .callog{margin-top:18px; background:#fff; border:2px solid #f7c3d8; border-radius:14px; padding:14px;
+    max-height:250px; overflow-y:auto}
+  .callog h4{font-family:'Caveat',cursive; color:#a53d64; font-size:21px; margin:0 0 8px; text-align:center}
+  .bubble{max-width:82%; border-radius:14px; padding:8px 13px; margin:7px 0; font-family:'Quicksand',sans-serif;
+    font-weight:600; font-size:14px; line-height:1.55; clear:both}
+  .bubble .nm2{font-size:11.5px; font-weight:700; opacity:.7; display:block}
+  .bubble.bat{background:#241a30; color:#f3e9d2; float:left; border-bottom-left-radius:4px}
+  .bubble.mel{background:#ffe3ee; color:#70424f; float:right; border-bottom-right-radius:4px}
+  .bubble.sys{background:#fff6ec; color:#6f5a4e; float:none; margin:7px auto; text-align:center; font-size:13px}
+  .clearfix::after{content:""; display:block; clear:both}
+
+  /* ===== overlay pilih warna & akhir ronde ===== */
+  .modal{position:fixed; inset:0; z-index:60; background:rgba(36,20,32,.55); display:flex; align-items:center; justify-content:center; padding:18px}
+  .modal .box{background:#fff8fa; border-radius:16px; padding:24px; text-align:center; max-width:420px; width:100%;
+    box-shadow:0 20px 44px rgba(0,0,0,.35)}
+  .modal h3{font-family:'Fraunces',serif; color:#70424f; margin:0 0 8px}
+  .modal p{font-family:'Quicksand',sans-serif; font-weight:600; color:#6f5a4e; margin:0 0 14px; line-height:1.6}
+  .colorpick{display:flex; gap:12px; justify-content:center}
+  .colorpick button{width:58px; height:58px; border-radius:50%; border:3px solid #fff; cursor:pointer;
+    box-shadow:0 5px 12px rgba(0,0,0,.25)}
+  .colorpick button:hover{transform:scale(1.12)}
+  .gone{display:none !important}
+  .rules{font-family:'Quicksand',sans-serif; font-weight:600; color:#6f5a4e; line-height:1.75; font-size:14.5px;
+    background:#fff6ec; border-radius:12px; padding:14px 18px; margin-top:14px; text-align:left}
+</style>
+</head>
+<body>
+
+<nav class="pagenav" id="pagenav"></nav>
+
+<main id="main">
+
+  <!-- ================= PILIH PERAN ================= -->
+  <section class="sheet" id="roleScreen" style="--tilt:-.3deg">
+    <div class="tape tl"></div><div class="tape tr"></div>
+    <div class="kicker center">bab main-main &middot; uno malam</div>
+    <h2 class="center">Uno, Kayak Dulu</h2>
+    <p class="small center" style="max-width:580px;margin:10px auto 0">
+      Dulu mainnya sambil teleponan, lama, sampai kartunya ditahan-tahan biar nggak selesai.
+      Sekarang mainnya di sini. Pilih dulu: kamu jadi siapa malam ini?
+    </p>
+    <div class="roles">
+      <div class="role bat" id="pickBat" role="button" tabindex="0">
+        <div class="ava" data-ava="bat"></div>
+        <h3>Batman</h3>
+        <p>Rafly. Kartunya hitam pekat beraksen emas, mainnya dingin, mukanya datar, tapi kartunya suka ditahan di akhir.</p>
+        <span class="tag">Main sebagai Batman</span>
+      </div>
+      <div class="role mel" id="pickMel" role="button" tabindex="0">
+        <div class="ava" data-ava="mel"></div>
+        <h3>Melia</h3>
+        <p>Tuan Putri. Kartunya pink lembut, mainnya tengil, dan dalam urusan Uno, rekornya melawan Batman itu menang.</p>
+        <span class="tag">Main sebagai Melia</span>
+      </div>
+    </div>
+    <p class="small center" style="margin-top:16px">Yang nggak kamu pilih akan dimainkan komputer, dengan gaya main perannya masing-masing.</p>
+  </section>
+
+  <!-- ================= ROOM ================= -->
+  <section class="sheet gone" id="roomScreen" style="--tilt:.3deg">
+    <div class="tape tl"></div><div class="tape tr"></div>
+    <div class="kicker center">ruang telepon &middot; tersambung</div>
+    <h2 class="center">Ruang Uno Malam</h2>
+
+    <div class="roomhead">
+      <div class="seat bat" id="seatBat"><div class="ava" data-ava="bat"></div>
+        <div><div class="who" id="whoBat">pemain</div><div class="nm">Batman</div><div class="who">Rafly &middot; kartu hitam</div></div></div>
+      <div class="vs">vs</div>
+      <div class="seat mel" id="seatMel"><div class="ava" data-ava="mel"></div>
+        <div><div class="who" id="whoMel">pemain</div><div class="nm">Melia</div><div class="who">Tuan Putri &middot; kartu pink</div></div></div>
+    </div>
+
+    <div class="scorebar">
+      <div class="sb">Ronde<span id="sbRound">-</span></div>
+      <div class="sb">Skor Batman<span id="sbBat">0</span></div>
+      <div class="sb">Skor Melia<span id="sbMel">0</span></div>
+      <div class="sb">Kartu di Tangan Lawan<span id="sbOpp">7</span></div>
+    </div>
+
+    <div class="roomtools">
+      <button type="button" id="startRoundBtn" class="ctlbtn main" style="border:none">Mulai Ronde</button>
+      <button type="button" id="rulesBtn">Aturan Main</button>
+      <button type="button" id="soundBtn">Suara: Nyala</button>
+      <button type="button" id="changeRoleBtn">Ganti Peran</button>
+    </div>
+
+    <div class="rules gone" id="rulesBox">
+      <b>Cara main Uno (2 pemain):</b> samakan kartu di tanganmu dengan kartu teratas di tumpukan buang, dari <b>warna</b>, <b>angka</b>, atau <b>simbolnya</b>.
+      Nggak punya yang cocok? Ambil satu kartu dari tumpukan ambil; kalau kartu itu bisa dimainkan, kamu boleh langsung memainkannya.
+      <b>Lewati (Skip)</b> dan <b>Putar Balik (Reverse)</b> di permainan 2 orang efeknya sama: lawan kehilangan giliran, kamu main lagi.
+      <b>+2</b> bikin lawan ambil 2 kartu dan kehilangan giliran. <b>Wild</b> boleh ditaruh di atas apa pun dan kamu yang memilih warna berikutnya.
+      <b>Wild +4</b> sama, plus lawan ambil 4 kartu. Yang kartunya habis duluan menang ronde ini, dan nilainya adalah jumlah nilai kartu sisa di tangan lawan
+      (angka = nilainya, kartu aksi = 20, wild = 50). Sisa satu kartu? Teriak UNO, di sini teriaknya otomatis, kayak biasa.
+    </div>
+
+    <div class="table gone" id="tableBox">
+      <div class="hand" id="oppHand"></div>
+      <div class="midrow">
+        <div class="pilebox">
+          <div id="drawPile"></div>
+          <div class="cap">ambil kartu</div>
+        </div>
+        <div class="curcolor"><div class="dot" id="colorDot"></div><span id="colorName">warna</span></div>
+        <div class="pilebox">
+          <div id="discardPile"></div>
+          <div class="cap">kartu teratas</div>
+        </div>
+        <div class="unobadge" id="unoBadge">UNO!</div>
+      </div>
+      <div id="statusMsg">Tekan Mulai Ronde buat membagikan kartu.</div>
+      <div class="hand mine" id="myHand"></div>
+      <div class="controls">
+        <button type="button" class="ctlbtn gone" id="passBtn">Lewati Giliran</button>
+        <button type="button" class="ctlbtn gone" id="holdBtn">&#129415; Tahan Dulu Kartunya</button>
+      </div>
+    </div>
+
+    <div class="callog clearfix gone" id="callogBox">
+      <h4>&#128222; teleponnya lagi nyambung...</h4>
+      <div id="callog"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer id="footer" style="display:none">
+  <div class="fh">Pestapora Hadirmu</div>
+  dibuat oleh Rafly, untuk Melia &middot; 2026
+</footer>
+
+<!-- pilih warna wild -->
+<div class="modal gone" id="wildModal">
+  <div class="box">
+    <h3>Pilih Warna Berikutnya</h3>
+    <p>Kartu liar itu kuasa penuh. Warna apa yang lanjut?</p>
+    <div class="colorpick">
+      <button data-col="r" style="background:#e0483e" aria-label="Merah"></button>
+      <button data-col="y" style="background:#e8a91c" aria-label="Kuning"></button>
+      <button data-col="g" style="background:#2f9e44" aria-label="Hijau"></button>
+      <button data-col="b" style="background:#2f6fd0" aria-label="Biru"></button>
+    </div>
+  </div>
+</div>
+
+<!-- akhir ronde -->
+<div class="modal gone" id="endModal">
+  <div class="box">
+    <div id="endAva" style="width:84px;height:84px;margin:0 auto 8px"></div>
+    <h3 id="endTitle">Ronde selesai</h3>
+    <p id="endText"></p>
+    <button type="button" class="ctlbtn main" id="nextRoundBtn" style="border:none;height:48px;padding:0 26px">Lanjut Ronde Berikutnya</button>
+  </div>
+</div>
+
+<script src="guard.js?v=3"></script>
+<script src="site.js?v=13"></script>
+<script>
+(function(){
+  var nav=document.getElementById('pagenav');
+  var here='uno.html';
+  PAGES.forEach(function(p){
+    var a=document.createElement('a');
+    a.href=p.href; a.textContent=p.mt;
+    if(p.href===here) a.className='here';
+    a.style.setProperty('--r',(Math.random()*3-1.5).toFixed(1)+'deg');
+    nav.appendChild(a);
+  });
+  nav.style.display='flex';
+})();
+
+/* ================= UNO MALAM ================= */
+(function(){
+  'use strict';
+  /* ---------- avatar SVG dua peran ---------- */
+  var BAT_SVG='<svg viewBox="0 0 100 100"><path d="M14 96 Q12 52 30 38 L38 22 L44 36 Q50 33 56 36 L62 22 L70 38 Q88 52 86 96 Z" fill="#241a30"/><path d="M30 12 L36 30 L44 16 L50 28 L56 16 L64 30 L70 12 L68 44 Q50 56 32 44 Z" fill="#17121f"/><ellipse cx="50" cy="47" rx="9" ry="5" fill="#ffd66e"/><path d="M45 47 Q48 44 50 46.4 Q52 44 55 47 Q53 48.4 51.6 47.4 Q50 48.8 48.4 47.4 Q47 48.4 45 47Z" fill="#241a30"/><g stroke="#eaf7ff" stroke-width="3" stroke-linecap="round"><path d="M36 38 L45 40"/><path d="M55 40 L64 38"/></g><path d="M42 52 Q50 56 58 52 Q54 60 50 60 Q46 60 42 52Z" fill="#e8a183"/></svg>';
+  var MEL_SVG='<svg viewBox="0 0 100 100"><path d="M22 96 Q16 44 30 26 Q50 8 70 26 Q84 44 78 96 L64 96 Q70 58 62 40 L38 40 Q30 58 36 96 Z" fill="#4a2f28"/><circle cx="50" cy="40" r="17" fill="#ffdcc4"/><path d="M33 38 Q34 20 50 19 Q66 20 67 38 Q58 28 50 29 Q42 28 33 38Z" fill="#4a2f28"/><path d="M57 20 L68 12 L67 23 Z M57 20 L48 11 L49 22 Z" fill="#d9577f"/><circle cx="57" cy="20" r="3.4" fill="#d9577f"/><path d="M41 14 L44 8 L47 13 L50 6 L53 13 L56 8 L59 14 L58 17 L42 17 Z" fill="#f6c453"/><circle cx="44" cy="41" r="1.8" fill="#46222f"/><circle cx="56" cy="41" r="1.8" fill="#46222f"/><path d="M45 48 Q50 52 55 48" stroke="#46222f" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="61" cy="47" rx="3.6" ry="2.1" fill="rgba(231,124,162,.65)"/><path d="M28 96 Q30 66 50 62 Q70 66 72 96 Z" fill="#e77ca2"/></svg>';
+  document.querySelectorAll('[data-ava="bat"]').forEach(function(e){ e.innerHTML=BAT_SVG; });
+  document.querySelectorAll('[data-ava="mel"]').forEach(function(e){ e.innerHTML=MEL_SVG; });
+  var BACK_BAT='<svg viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="34" ry="24" fill="none" stroke="#ffd66e" stroke-width="4"/><path d="M26 52 Q36 38 47 47 Q50 42 53 47 Q64 38 74 52 Q66 55 62 50 Q59 55 54 51 Q50 55 46 51 Q41 55 38 50 Q34 55 26 52Z" fill="#ffd66e"/></svg>';
+  var BACK_MEL='<svg viewBox="0 0 100 100"><path d="M50 50 L24 32 L27 58 Z M50 50 L76 32 L73 58 Z" fill="#fff"/><circle cx="50" cy="50" r="8" fill="#fff"/><circle cx="50" cy="50" r="3.6" fill="#d9577f"/></svg>';
+
+  /* ---------- suara kecil (WebAudio) ---------- */
+  var soundOn=true, AC=null;
+  function beep(freq, dur, type, vol){
+    if(!soundOn) return;
+    try{
+      if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+      var o=AC.createOscillator(), g=AC.createGain();
+      o.type=type||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(vol||0.06, AC.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+(dur||0.09));
+      o.connect(g); g.connect(AC.destination);
+      o.start(); o.stop(AC.currentTime+(dur||0.09));
+    }catch(e){}
+  }
+  var sfx={
+    play:function(){ beep(520,.07,'triangle',.05); },
+    draw:function(){ beep(300,.06,'sine',.04); },
+    uno:function(){ beep(660,.09,'triangle',.06); setTimeout(function(){ beep(880,.12,'triangle',.06); },90); },
+    win:function(){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){ beep(f,.13,'triangle',.06); }, i*110); }); },
+    bad:function(){ beep(170,.16,'sawtooth',.045); }
+  };
+
+  /* ---------- model kartu ---------- */
+  var COLORS=['r','y','g','b'];
+  var COLNAME={r:'Merah', y:'Kuning', g:'Hijau', b:'Biru', w:'Liar'};
+  var COLHEX={r:'#e0483e', y:'#e8a91c', g:'#2f9e44', b:'#2f6fd0', w:'#888'};
+  function symOf(cd){
+    if(cd.t==='n') return ''+cd.n;
+    if(cd.t==='skip') return '\u2298';
+    if(cd.t==='rev') return '\u21C4';
+    if(cd.t==='d2') return '+2';
+    if(cd.t==='wd4') return '+4';
+    if(cd.t==='wild') return '\u2605';
+    return '?';
+  }
+  function valOf(cd){ return cd.t==='n'? cd.n : (cd.c==='w'? 50 : 20); }
+  function buildDeck(){
+    var d=[];
+    COLORS.forEach(function(c){
+      d.push({c:c,t:'n',n:0});
+      for(var n=1;n<=9;n++){ d.push({c:c,t:'n',n:n}); d.push({c:c,t:'n',n:n}); }
+      ['skip','rev','d2'].forEach(function(t){ d.push({c:c,t:t}); d.push({c:c,t:t}); });
+    });
+    for(var i=0;i<4;i++){ d.push({c:'w',t:'wild'}); d.push({c:'w',t:'wd4'}); }
+    return d;
+  }
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var x=a[i]; a[i]=a[j]; a[j]=x; }
+    return a;
+  }
+
+  /* ---------- state ---------- */
+  var humanRole=null; /* 'bat' | 'mel' */
+  var players=null;   /* {bat:{...}, mel:{...}} keyed by role */
+  var deck=[], discard=[], curColor='r', turn='bat', roundNo=0, roundActive=false;
+  var scores={bat:0, mel:0}, wins={bat:0, mel:0};
+  var drawnCardIdx=-1, holdOffered=false, aiHeldOnce=false, busy=false;
+
+  var $=function(id){ return document.getElementById(id); };
+  var roleScreen=$('roleScreen'), roomScreen=$('roomScreen'), tableBox=$('tableBox'), callogBox=$('callogBox');
+  var myHandEl=$('myHand'), oppHandEl=$('oppHand'), discardEl=$('discardPile'), drawEl=$('drawPile');
+  var statusEl=$('statusMsg'), colorDot=$('colorDot'), colorName=$('colorName'), unoBadge=$('unoBadge');
+  var passBtn=$('passBtn'), holdBtn=$('holdBtn'), startRoundBtn=$('startRoundBtn');
+
+  function aiRole(){ return humanRole==='bat'?'mel':'bat'; }
+  function themeOf(role){ return role; } /* kelas css tema sama dengan kode peran */
+  function nameOf(role){ return role==='bat'?'Batman':'Melia'; }
+  function handOf(role){ return players[role].hand; }
+
+  /* ---------- chat telepon ---------- */
+  var LINES={
+    bat:{
+      start:['Kartu hitam sudah di tangan. Silakan duluan, Tuan Putri.', 'Malam ini aku tidak akan menahan kartu. Mungkin.'],
+      uno:['Satu lagi. Dan tidak, aku tidak menahannya. Kali ini.', 'UNO. Tenang saja, aku memang selalu selangkah di depan.'],
+      hold:['Kartu terakhir ini... kutahan dulu. Biar teleponnya lebih lama.', 'Menang bisa nanti. Ngobrolnya jangan selesai dulu.'],
+      win:['Sudah kubilang. Gotham selalu menang malam ini.', 'Ronde ini milikku. Teleponnya jangan dimatikan dulu.'],
+      lose:['Hmph. Ronde ini kuberikan. Bukan karena kalah, ya.', 'Catat tanggalnya. Ini jarang terjadi.'],
+      draw4:['Ambil empat. Maaf. Tidak juga, sih.', '+4. Anggap saja hadiah dari Gotham.'],
+      act:['Tidak ada giliran untukmu kali ini.', 'Duduk manis dulu.']
+    },
+    mel:{
+      start:['Siap-siap ya, rekor Uno-ku lawan kamu itu menang, ingat.', 'Kartu pink sudah siap. Kamu duluan juga boleh, tetap aja.'],
+      uno:['UNO! Satu lagi, dan kamu tahu artinya apa.', 'Satu kartu! Dengar itu baik-baik, Batman.'],
+      hold:['Eh, dia nahan kartu lagi. Ketahuan banget biar teleponnya lama.', 'Itu kartu terakhir ditahan, kan? Aku hafal gayamu.'],
+      win:['Menang! Seperti biasa kalau lawannya kamu.', 'Ronde ini milik Tuan Putri. Sudah kuduga dari awal.'],
+      lose:['Ih, sekali ini aja. Sekali ini.', 'Kamu menang ronde ini. Rayakan saja, jarang-jarang.'],
+      draw4:['+4 buat kamu. Maaf ya. Nggak maaf juga sih.', 'Ambil empat, Batman. Jangan ngambek.'],
+      act:['Ups, gilirannya aku lagi.', 'Duduk dulu ya, yang ini buatku.']
+    }
+  };
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function chat(role, text){
+    var box=$('callog');
+    var d=document.createElement('div');
+    if(role==='sys'){ d.className='bubble sys'; d.textContent=text; }
+    else {
+      d.className='bubble '+role;
+      var nm=document.createElement('span'); nm.className='nm2'; nm.textContent=nameOf(role);
+      d.appendChild(nm);
+      d.appendChild(document.createTextNode(text));
+    }
+    box.appendChild(d);
+    var wrap=$('callogBox');
+    if(wrap) wrap.scrollTop=wrap.scrollHeight;
+    var log=$('callog'); log.scrollTop=log.scrollHeight;
+  }
+
+  /* ---------- render kartu ---------- */
+  function cardEl(cd, theme, big){
+    var d=document.createElement('div');
+    d.className='card '+theme+(big?' big':'')+(cd.c==='w'?' wildcard':'');
+    var ov=document.createElement('div'); ov.className='oval';
+    var s=document.createElement('span'); s.className='sym '+(cd.c==='w'?'':'col-'+cd.c); s.textContent=symOf(cd);
+    ov.appendChild(s); d.appendChild(ov);
+    var c1=document.createElement('span'); c1.className='cor tl '+(cd.c==='w'?'':'col-'+cd.c); c1.textContent=symOf(cd);
+    if(cd.c==='w'){ c1.style.color= theme==='bat' ? '#ffd66e' : '#a53d64'; }
+    var c2=document.createElement('span'); c2.className='cor br '+(cd.c==='w'?'':'col-'+cd.c); c2.textContent=symOf(cd);
+    if(cd.c==='w'){ c2.style.color= theme==='bat' ? '#ffd66e' : '#a53d64'; }
+    d.appendChild(c1); d.appendChild(c2);
+    return d;
+  }
+  function backEl(theme, big){
+    var d=document.createElement('div');
+    d.className='card back '+theme+(big?' big':'');
+    d.innerHTML= theme==='bat'? BACK_BAT : BACK_MEL;
+    return d;
+  }
+  function playable(cd){
+    if(!roundActive) return false;
+    var top=discard[discard.length-1];
+    if(cd.c==='w') return true;
+    if(cd.c===curColor) return true;
+    if(cd.t!=='n' && top && cd.t===top.t) return true;
+    if(cd.t==='n' && top && top.t==='n' && cd.n===top.n) return true;
+    return false;
+  }
+
+  function render(){
+    /* tangan lawan: punggung kartu sesuai tema lawan */
+    oppHandEl.innerHTML='';
+    var oh=handOf(aiRole());
+    oh.forEach(function(){ oppHandEl.appendChild(backEl(themeOf(aiRole()))); });
+    /* tangan pemain */
+    myHandEl.innerHTML='';
+    var mh=handOf(humanRole);
+    mh.forEach(function(cd, idx){
+      var el=cardEl(cd, themeOf(humanRole));
+      var myTurn= turn===humanRole && !busy;
+      if(myTurn){
+        if(drawnCardIdx>=0){ if(idx===drawnCardIdx && playable(cd)) el.classList.add('playable'); else el.classList.add('dim'); }
+        else if(playable(cd)) el.classList.add('playable'); else el.classList.add('dim');
+      }
+      el.addEventListener('click', function(){ humanPlay(idx); });
+      myHandEl.appendChild(el);
+    });
+    /* tumpukan */
+    drawEl.innerHTML='';
+    drawEl.appendChild(backEl(themeOf(humanRole), true));
+    discardEl.innerHTML='';
+    var top=discard[discard.length-1];
+    if(top){
+      var playedBy=discardBy[discard.length-1]||humanRole;
+      var tel=cardEl(top, themeOf(playedBy), true);
+      tel.classList.add('played');
+      discardEl.appendChild(tel);
+    }
+    colorDot.style.background=COLHEX[curColor];
+    colorName.textContent='warna: '+COLNAME[curColor];
+    $('sbOpp').textContent=oh.length;
+    $('sbBat').textContent=scores.bat;
+    $('sbMel').textContent=scores.mel;
+    $('sbRound').textContent=roundActive? roundNo : '-';
+    $('seatBat').classList.toggle('turn', roundActive && turn==='bat');
+    $('seatMel').classList.toggle('turn', roundActive && turn==='mel');
+    passBtn.classList.toggle('gone', !(roundActive && turn===humanRole && drawnCardIdx>=0 && !busy));
+    maybeHoldOffer();
+  }
+
+  var discardBy=[]; /* tema pemilik tiap kartu di tumpukan buang */
+
+  function setStatus(txt){ statusEl.textContent=txt; }
+  function showUno(role){
+    unoBadge.textContent='UNO! kata '+nameOf(role);
+    unoBadge.classList.add('show');
+    sfx.uno();
+    setTimeout(function(){ unoBadge.classList.remove('show'); }, 2100);
+  }
+
+  /* ---------- alur ronde ---------- */
+  function startRound(){
+    deck=shuffle(buildDeck());
+    players={ bat:{hand:[]}, mel:{hand:[]} };
+    for(var i=0;i<7;i++){ players.bat.hand.push(deck.pop()); players.mel.hand.push(deck.pop()); }
+    discard=[]; discardBy=[];
+    var first;
+    do { first=deck.pop(); if(first.t!=='n'){ deck.unshift(first); } } while(first.t!=='n');
+    discard.push(first); discardBy.push(humanRole);
+    curColor=first.c;
+    roundNo++;
+    turn= Math.random()<0.5 ? 'bat' : 'mel';
+    roundActive=true; busy=false; drawnCardIdx=-1; holdOffered=false; aiHeldOnce=false;
+    tableBox.classList.remove('gone'); callogBox.classList.remove('gone');
+    startRoundBtn.textContent='Ulang Ronde';
+    chat('sys','Ronde '+roundNo+' dimulai. Yang jalan duluan: '+nameOf(turn)+'.');
+    chat(turn===humanRole? aiRole() : humanRole, pick(LINES[turn===humanRole? aiRole() : humanRole].start));
+    setStatus('Ronde '+roundNo+'. '+(turn===humanRole? 'Giliranmu, '+nameOf(humanRole)+'.' : nameOf(aiRole())+' jalan duluan.'));
+    render();
+    if(turn===aiRole()){ busy=true; setTimeout(aiTurn, 1100); }
+  }
+
+  function ensureDeck(){
+    if(deck.length>0) return;
+    var top=discard.pop(); var topBy=discardBy.pop();
+    deck=shuffle(discard); discard=[top]; discardBy=[topBy];
+    chat('sys','Tumpukan ambil habis, kartu buangan dikocok ulang.');
+  }
+  function drawCards(role, n){
+    ensureDeck();
+    for(var i=0;i<n;i++){ ensureDeck(); if(deck.length) players[role].hand.push(deck.pop()); }
+    sfx.draw();
+  }
+
+  function maybeHoldOffer(){
+    /* Telur paskah dari buku 'teruntuk': Batman menahan kartu terakhir biar teleponnya lama.
+       Hanya untuk pemain manusia berperan Batman, sekali per ronde. */
+    var show= roundActive && humanRole==='bat' && turn==='bat' && !busy && !holdOffered
+      && handOf('bat').length===1 && playable(handOf('bat')[0]) && drawnCardIdx<0;
+    holdBtn.classList.toggle('gone', !show);
+  }
+  holdBtn.addEventListener('click', function(){
+    if(holdOffered || turn!==humanRole) return;
+    holdOffered=true;
+    holdBtn.classList.add('gone');
+    chat('bat', pick(LINES.bat.hold));
+    chat('mel', pick(LINES.mel.hold));
+    setStatus('Kamu menahan kartu terakhirmu dan mengambil satu kartu lagi. Teleponnya lanjut.');
+    drawCards('bat',1);
+    endTurnAfterAction('bat', false);
+  });
+
+  function humanPlay(idx){
+    if(!roundActive || busy || turn!==humanRole) return;
+    var hand=handOf(humanRole);
+    var cd=hand[idx];
+    if(drawnCardIdx>=0 && idx!==drawnCardIdx) return;
+    if(!playable(cd)){ sfx.bad(); setStatus('Kartu itu nggak cocok. Samakan warna, angka, atau simbolnya dengan kartu teratas.'); return; }
+    hand.splice(idx,1);
+    drawnCardIdx=-1;
+    sfx.play();
+    if(cd.c==='w'){
+      busy=true; render();
+      openWildPicker(function(col){ finishPlay(humanRole, cd, col); });
+      return;
+    }
+    finishPlay(humanRole, cd, cd.c);
+  }
+
+  function openWildPicker(cb){
+    var m=$('wildModal');
+    m.classList.remove('gone');
+    var btns=m.querySelectorAll('[data-col]');
+    btns.forEach(function(b){
+      b.onclick=function(){ m.classList.add('gone'); cb(b.getAttribute('data-col')); };
+    });
+  }
+
+  function finishPlay(role, cd, chosenColor){
+    discard.push(cd); discardBy.push(role);
+    curColor=chosenColor;
+    if(cd.t==='wild'||cd.t==='wd4') chat(role, 'Warna berikutnya: '+COLNAME[chosenColor]+'.');
+    if(handOf(role).length===1){ showUno(role); chat(role, pick(LINES[role].uno)); }
+    if(handOf(role).length===0){ render(); endRound(role); return; }
+    applyEffect(role, cd);
+  }
+
+  function applyEffect(role, cd){
+    var opp= role==='bat'?'mel':'bat';
+    var again=false;
+    if(cd.t==='skip' || cd.t==='rev'){ again=true; chat('sys', nameOf(role)+' main lagi, '+nameOf(opp)+' kehilangan giliran.'); if(Math.random()<0.5) chat(role, pick(LINES[role].act)); }
+    else if(cd.t==='d2'){ drawCards(opp,2); again=true; chat('sys', nameOf(opp)+' mengambil 2 kartu dan kehilangan giliran.'); }
+    else if(cd.t==='wd4'){ drawCards(opp,4); again=true; chat(role, pick(LINES[role].draw4)); chat('sys', nameOf(opp)+' mengambil 4 kartu dan kehilangan giliran.'); }
+    if(again){
+      if(role===humanRole){ busy=false; drawnCardIdx=-1; setStatus('Efek kartu! Kamu main lagi, '+nameOf(humanRole)+'.'); render(); }
+      else { render(); busy=true; setTimeout(aiTurn, 1000); }
+      return;
+    }
+    endTurnAfterAction(role, true);
+  }
+
+  function endTurnAfterAction(role, passToOther){
+    if(!roundActive) return;
+    if(passToOther) turn= role==='bat'?'mel':'bat';
+    drawnCardIdx=-1; busy=false;
+    render();
+    if(turn===humanRole){ setStatus('Giliranmu, '+nameOf(humanRole)+'. Klik kartu yang menyala, atau ambil kartu.'); }
+    else { setStatus(nameOf(aiRole())+' sedang berpikir...'); busy=true; setTimeout(aiTurn, 1000); }
+  }
+
+  /* ambil kartu dari tumpukan (klik) */
+  drawEl.addEventListener('click', function(){
+    if(!roundActive || busy || turn!==humanRole || drawnCardIdx>=0) return;
+    drawCards(humanRole,1);
+    var hand=handOf(humanRole);
+    var idx=hand.length-1;
+    if(playable(hand[idx])){
+      drawnCardIdx=idx;
+      setStatus('Kartu yang kamu ambil bisa dimainkan. Klik kartunya buat memainkan, atau Lewati Giliran.');
+      render();
+      myHandEl.lastChild && myHandEl.lastChild.classList.add('drawn');
+    } else {
+      setStatus('Kartu itu nggak bisa dimainkan. Giliran pindah.');
+      render();
+      busy=true;
+      setTimeout(function(){ endTurnAfterAction(humanRole, true); }, 750);
+    }
+  });
+  passBtn.addEventListener('click', function(){
+    if(turn!==humanRole || drawnCardIdx<0) return;
+    drawnCardIdx=-1;
+    endTurnAfterAction(humanRole, true);
+  });
+
+  /* ---------- AI lawan ---------- */
+  function aiChooseColor(){
+    var hand=handOf(aiRole()), cnt={r:0,y:0,g:0,b:0}, bestC='r', bestN=-1;
+    hand.forEach(function(cd){ if(cd.c!=='w') cnt[cd.c]++; });
+    COLORS.forEach(function(c){ if(cnt[c]>bestN){ bestN=cnt[c]; bestC=c; } });
+    return bestC;
+  }
+  function aiTurn(){
+    if(!roundActive) return;
+    var role=aiRole(), hand=handOf(role);
+    /* telur paskah: AI Batman kadang menahan kartu kemenangan, sekali per ronde */
+    if(role==='bat' && !aiHeldOnce && hand.length===1 && playable(hand[0]) && Math.random()<0.55){
+      aiHeldOnce=true;
+      chat('bat', pick(LINES.bat.hold));
+      chat('mel', pick(LINES.mel.hold));
+      drawCards('bat',1);
+      setStatus('Batman menahan kartu terakhirnya dan mengambil kartu lain. Teleponnya belum boleh selesai.');
+      endTurnAfterAction('bat', true);
+      return;
+    }
+    var idxs=[];
+    hand.forEach(function(cd,i){ if(playable(cd)) idxs.push(i); });
+    if(!idxs.length){
+      drawCards(role,1);
+      var nh=handOf(role), last=nh[nh.length-1];
+      render();
+      if(playable(last)){
+        setTimeout(function(){
+          nh.splice(nh.length-1,1); sfx.play();
+          finishPlay(role, last, last.c==='w'? aiChooseColor() : last.c);
+        }, 800);
+      } else {
+        setStatus(nameOf(role)+' mengambil kartu dan tidak bisa main. Giliranmu.');
+        endTurnAfterAction(role, true);
+      }
+      return;
+    }
+    /* strategi sederhana: dahulukan kartu aksi & nilai besar, simpan wild biasa kecuali perlu */
+    idxs.sort(function(a,b){
+      function score(cd){
+        var s=valOf(cd);
+        if(cd.t==='wd4') s+=60;
+        if(cd.t==='d2'||cd.t==='skip'||cd.t==='rev') s+=30;
+        if(cd.t==='wild') s-=25;
+        if(handOf(humanRole).length<=2 && (cd.t==='d2'||cd.t==='wd4')) s+=50;
+        return s;
+      }
+      return score(hand[b])-score(hand[a]);
+    });
+    var idx=idxs[0], cd=hand[idx];
+    hand.splice(idx,1);
+    sfx.play();
+    finishPlay(role, cd, cd.c==='w'? aiChooseColor() : cd.c);
+  }
+
+  /* ---------- akhir ronde ---------- */
+  function endRound(winner){
+    roundActive=false; busy=false;
+    var loser= winner==='bat'?'mel':'bat';
+    var pts=handOf(loser).reduce(function(s,cd){ return s+valOf(cd); },0);
+    scores[winner]+=pts; wins[winner]++;
+    chat(winner, pick(LINES[winner].win));
+    chat(loser, pick(LINES[loser].lose));
+    chat('sys','Ronde '+roundNo+' selesai. '+nameOf(winner)+' dapat '+pts+' poin dari kartu sisa '+nameOf(loser)+'.');
+    sfx.win();
+    render();
+    $('endAva').innerHTML= winner==='bat'? BAT_SVG : MEL_SVG;
+    $('endTitle').textContent= nameOf(winner)+' Menang Ronde '+roundNo+'!';
+    $('endText').textContent= (winner===humanRole? 'Kartumu habis duluan. ' : 'Kartu '+nameOf(winner)+' habis duluan. ')
+      + 'Kamu dapat '+pts+' poin dari sisa kartu lawan. Skor total sekarang: Batman '+scores.bat+' lawan Melia '+scores.mel
+      + '. Menang ronde: Batman '+wins.bat+', Melia '+wins.mel+'.';
+    if(winner!==humanRole) $('endText').textContent= nameOf(winner)+' menghabiskan kartunya duluan dan dapat '+pts
+      +' poin dari sisa kartumu. Skor total sekarang: Batman '+scores.bat+' lawan Melia '+scores.mel
+      + '. Menang ronde: Batman '+wins.bat+', Melia '+wins.mel+'.';
+    setTimeout(function(){ $('endModal').classList.remove('gone'); }, 650);
+  }
+  $('nextRoundBtn').addEventListener('click', function(){
+    $('endModal').classList.add('gone');
+    startRound();
+  });
+
+  /* ---------- pilih peran & room ---------- */
+  function enterRoom(role){
+    humanRole=role;
+    roleScreen.classList.add('gone');
+    roomScreen.classList.remove('gone');
+    $('whoBat').textContent= role==='bat'? 'kamu' : 'komputer';
+    $('whoMel').textContent= role==='mel'? 'kamu' : 'komputer';
+    chat('sys','Tersambung. Kamu bermain sebagai '+nameOf(role)+'. Lawanmu '+nameOf(aiRole())+' (komputer).');
+    chat(aiRole(), pick(LINES[aiRole()].start));
+    setStatus('Tekan Mulai Ronde buat membagikan kartu.');
+    roomScreen.scrollIntoView({behavior:'smooth'});
+  }
+  $('pickBat').addEventListener('click', function(){ beep(240,.1,'triangle',.05); enterRoom('bat'); });
+  $('pickMel').addEventListener('click', function(){ beep(720,.1,'triangle',.05); enterRoom('mel'); });
+  $('changeRoleBtn').addEventListener('click', function(){
+    roundActive=false;
+    roomScreen.classList.add('gone');
+    roleScreen.classList.remove('gone');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+  $('rulesBtn').addEventListener('click', function(){ $('rulesBox').classList.toggle('gone'); });
+  $('soundBtn').addEventListener('click', function(){
+    soundOn=!soundOn;
+    this.textContent='Suara: '+(soundOn?'Nyala':'Mati');
+    if(soundOn) sfx.play();
+  });
+  startRoundBtn.addEventListener('click', function(){ startRound(); });
+})();
+</script>
+</body>
+</html>
