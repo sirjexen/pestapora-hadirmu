@@ -66,7 +66,7 @@
   @keyframes stExcited{0%,100%{transform:translateY(0) scale(1.04)}40%{transform:translateY(-10px) scale(1.07)}}
   @keyframes stTear{0%{transform:translateY(0); opacity:0}25%{opacity:1}80%{transform:translateY(9px); opacity:0}100%{transform:translateY(9px); opacity:0}}
   @keyframes stZzz{0%,100%{transform:translateY(0); opacity:.75}50%{transform:translateY(-5px); opacity:1}}
-  @keyframes stTongue{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  @keyframes stTongue{0%,100%{transform:rotate(-2deg) scaleY(1)}50%{transform:rotate(2deg) scaleY(1.1)}}
   @keyframes stSparkle{0%,100%{opacity:.65}50%{opacity:1}}
   .stfig.m-bete .eye-bete, .stfig.m-bete .mo-flat{display:block}
   .stfig.m-angry .blush{display:block}
@@ -335,13 +335,12 @@
             <ellipse class="mo mo-angry" cx="110" cy="89" rx="5.5" ry="3.6" fill="#7c3f21"/>
             <path class="mo mo-excited" d="M95 82 Q110 98 125 82 Q110 90 95 82 Z" fill="#ffffff" stroke="#9c5636" stroke-width="2"/>
             <path class="mo mo-smile" d="M98 83 Q110 93 122 83" stroke="#9c5636" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-            <path class="tongue" d="M99 90 Q110 117 121 90 Q110 97 99 90 Z" fill="#e77ca2" stroke="#c75b83" stroke-width="2"/>
-            <path class="tongue" d="M110 98 L110 111" stroke="#c75b83" stroke-width="1.6" stroke-linecap="round"/>
+            <g class="tongue"><path d="M100 85 Q110 115 120 85 Q110 92 100 85 Z" fill="#e77ca2" stroke="#c75b83" stroke-width="2"/><path d="M110 94 L110 108" stroke="#c75b83" stroke-width="1.6" stroke-linecap="round"/></g>
           </g>
           <g class="spark"><path d="M40 30 L42.5 38 L50 40 L42.5 42 L40 50 L37.5 42 L30 40 L37.5 38 Z" fill="#ffd66e"/><path d="M182 22 L184 28.5 L190.5 30.5 L184 32.5 L182 39 L180 32.5 L173.5 30.5 L180 28.5 Z" fill="#ffd66e"/><path d="M188 74 L189.6 79.5 L195 81 L189.6 82.6 L188 88 L186.4 82.6 L181 81 L186.4 79.5 Z" fill="#f7c3d8"/></g>
-          <g class="zzz"><text x="152" y="26" font-size="17" font-weight="700" fill="#aeb9ff">Z</text><text x="166" y="15" font-size="12" font-weight="700" fill="#aeb9ff">Z</text></g>
-          <ellipse cx="110" cy="128" rx="24" ry="14" fill="none" stroke="#ffd66e" stroke-width="3"/>
-          <path d="M110 116 L114 124 Q122 115 134 119 Q128 125 129 130 Q124 124 119 127 Q116 121 110 125 Q104 121 101 127 Q96 124 91 130 Q92 125 86 119 Q98 115 106 124 Z" fill="#ffd66e"/>
+          <g class="zzz"><text x="148" y="34" font-size="24" font-weight="700" fill="#aeb9ff" stroke="#241a35" stroke-width=".5">Z</text><text x="166" y="20" font-size="17" font-weight="700" fill="#aeb9ff" stroke="#241a35" stroke-width=".5">Z</text><text x="180" y="10" font-size="12" font-weight="700" fill="#aeb9ff" stroke="#241a35" stroke-width=".5">Z</text></g>
+          <ellipse cx="110" cy="128" rx="26" ry="15" fill="none" stroke="#ffd66e" stroke-width="3"/>
+          <path d="M110 118 L113 123 C118 119 126 116 134 119 C131 122 130 125 131 129 C127 126 122 126 119 129 C116 131 113 131 110 129 C107 131 104 131 101 129 C98 126 93 126 89 129 C90 125 89 122 86 119 C94 116 102 119 107 123 Z" fill="#ffd66e"/>
         </svg>
       </div>
       <div class="stside">
@@ -644,7 +643,11 @@
     tease:['Ambil lagi. Sampai penuh itu tangan.', 'Kasian. Tapi seru.'],
     excited:['RASAKAN. Itu baru pemanasan.', 'Ambil semua. Aku lagi baik hati, kan.']
   };
-  var stMood='', stLockUntil=0, stBurstUntil=0, stBurstMood='', stPrevBat=-1, stPrevMel=-1, stPrevRound=-1, stBombCount=0, stAngryUntil=0, stBeteUntil=0, stBubbleTimer=null, stLastActivity=0, stPrevTurn='', stPrevPd=0;
+  var stMood='', stLockUntil=0, stBurstUntil=0, stBurstMood='', stPrevBat=-1, stPrevMel=-1, stPrevRound=-1, stBombCount=0, stAngryUntil=0, stBeteUntil=0, stBubbleTimer=null, stLastActivity=0, stPrevTurn='', stPrevPd=0, stFlavorMood='', stFlavorUntil=0;
+  function flavor(m, line, ms){
+    stFlavorMood=m; stFlavorUntil=Date.now()+ms;
+    if(line){ var b=$('stBubble'); if(b){ clearTimeout(stBubbleTimer); b.textContent=line; b.classList.add('show'); } }
+  }
   function setStageMood(m, line){
     var fig=$('stFig'); if(!fig) return;
     var b=$('stBubble');
@@ -672,7 +675,7 @@
     var now=Date.now();
     var bc=handOf('bat').length, mc=handOf('mel').length;
     if(stPrevRound!==roundNo){
-      stPrevRound=roundNo; stPrevBat=bc; stPrevMel=mc; stLockUntil=0; stBombCount=0; stBurstUntil=0; stAngryUntil=0; stBeteUntil=0;
+      stPrevRound=roundNo; stPrevBat=bc; stPrevMel=mc; stLockUntil=0; stBombCount=0; stBurstUntil=0; stAngryUntil=0; stBeteUntil=0; stFlavorUntil=0;
       stPrevTurn=turn; stPrevPd=pendingDraw; stLastActivity=now;
       var bb=$('stBubble'); if(bb){ bb.classList.remove('show'); bb.textContent=''; }
     } else {
@@ -690,6 +693,8 @@
         }
         else if(dm>=5) burst('excited', pick(STAGE_LINES.excited), 2400);
         else if(dm>=3) burst('tease', pick(STAGE_LINES.tease), 2200);
+        else if(db===1){ if(Math.random()<0.6) flavor('bete', pick(BAT_DRAW_LINES), 1500); }
+        else if(dm===1){ if(Math.random()<0.5) flavor('tease', pick(MEL_DRAW_LINES), 1500); }
       }
       stPrevBat=bc; stPrevMel=mc; stPrevTurn=turn; stPrevPd=pendingDraw;
     }
@@ -706,6 +711,7 @@
     if(mc>=1 && mc<=2){ setStageMood('sad', pick(STAGE_LINES.sad)); return; }
     if(stBombCount>=2 && now<stAngryUntil){ setStageMood('angry', pick(STAGE_LINES.angry)); return; }
     if(stBombCount>=1 && turn==='mel' && now<stBeteUntil){ setStageMood('bete', pick(STAGE_LINES.bete)); return; }
+    if(now<stFlavorUntil && stFlavorMood){ setStageMood(stFlavorMood); return; }
     if(turn==='bat'){ setStageMood('think', Math.random()<0.4? pick(STAGE_LINES.think):null); return; }
     setStageMood('idle');
   }
@@ -714,7 +720,7 @@
     if(!roundActive) return;
     var now=Date.now();
     if(now<stLockUntil || now<stBurstUntil) return;
-    if((stMood==='idle' || stMood==='think' || stMood==='bete') && stLastActivity>0 && now-stLastActivity>14000){
+    if((stMood==='idle' || stMood==='think' || stMood==='bete') && stLastActivity>0 && now-stLastActivity>10000){
       setStageMood('sleep', '...Zzz.');
     }
   }
@@ -823,7 +829,38 @@
     });
   }
 
+  var MEL_PLAY_LINES={
+    wd4:['+4? Buatku? Kejam, Tuan Putri.', 'Empat kartu dan ganti warna. Lengkap sudah.'],
+    d2:['+2. Baik. Dicatat.', 'Dua kartu. Murah hati sekali.'],
+    wild:['Ganti warna seenaknya. Dasar.', 'Warna baru. Tentu saja yang paling menyusahkanku.'],
+    skip:['Tidak dikasih giliran. Dicatat.', 'Dilewati. Aku ini Batman, bukan pajangan.'],
+    rev:['Diputar balik. Licik.', 'Arah main pun kau putar. Baiklah.'],
+    uno:['Satu?! Sejak kapan tinggal satu?', 'Tunggu. Kartumu tinggal satu?']
+  };
+  var BAT_PLAY_LINES={
+    skip:['Giliranmu? Tidak hari ini.', 'Duduk lagi.'],
+    rev:['Kita putar arahnya. Biar adil.', 'Balik arah.'],
+    d2:['Dua buatmu. Jangan bilang aku tidak pernah memberi.', '+2. Hadiah kecil.']
+  };
+  var BAT_DRAW_LINES=['Tidak ada yang cocok. Memalukan.', 'Terpaksa ambil. Jangan ceritakan ini ke siapa-siapa.'];
+  var MEL_DRAW_LINES=['Tidak punya, ya?', 'Ambil dulu sana. Aku tunggu.'];
+  function reactToPlay(role, cd){
+    if(!roundActive) return;
+    if(role==='mel'){
+      if(cd.t==='wd4'){ burst(stBombCount>=1?'angry':'shock', pick(MEL_PLAY_LINES.wd4), 2000); return; }
+      if(cd.t==='d2'){ burst('shock', pick(MEL_PLAY_LINES.d2), 1700); return; }
+      if(cd.t==='wild'){ burst('bete', pick(MEL_PLAY_LINES.wild), 1800); return; }
+      if(cd.t==='skip'){ burst('bete', pick(MEL_PLAY_LINES.skip), 1800); return; }
+      if(cd.t==='rev'){ burst('bete', pick(MEL_PLAY_LINES.rev), 1800); return; }
+      if(handOf('mel').length===1){ burst('shock', pick(MEL_PLAY_LINES.uno), 2000); return; }
+    } else if(role==='bat'){
+      if(cd.t==='skip' && Math.random()<0.6){ burst('tease', pick(BAT_PLAY_LINES.skip), 1600); return; }
+      if(cd.t==='rev' && Math.random()<0.6){ burst('tease', pick(BAT_PLAY_LINES.rev), 1600); return; }
+      if(cd.t==='d2' && Math.random()<0.6){ burst('tease', pick(BAT_PLAY_LINES.d2), 1600); return; }
+    }
+  }
   function finishPlay(role, cd, chosenColor){
+    reactToPlay(role, cd);
     discard.push(cd); discardBy.push(role);
     curColor=chosenColor;
     if(cd.t==='wild'||cd.t==='wd4') chat(role, 'Warna berikutnya: '+COLNAME[chosenColor]+'.');
