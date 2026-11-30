@@ -48,6 +48,18 @@
   .valbar .vb .g{font-size:26px}
   .valbar .vb .n{font-family:'Quicksand',sans-serif; font-weight:700; color:#70424f; font-size:13px; display:block}
   .valbar .vb .p{font-family:'Fraunces',serif; color:#a53d64; font-size:19px; display:block}
+  #gboard{display:grid; grid-template-columns:repeat(8,1fr); border:3px solid #46222f; border-radius:10px; overflow:hidden;
+    box-shadow:0 12px 26px rgba(36,26,53,.35); user-select:none}
+  .sq.last{box-shadow:inset 0 0 0 4px rgba(246,196,83,.9)}
+  .lvlrow{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px}
+  .lvlbtn{border:2px solid #46222f; background:#fff; color:#46222f; cursor:pointer; border-radius:999px;
+    height:42px; padding:0 16px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:13.5px}
+  .lvlbtn.on{background:#241a35; color:#ffd66e; border-color:#241a35}
+  #gstatus{background:#241a35; color:#fdf6ec; border-radius:12px; padding:13px 18px; margin-top:16px;
+    font-family:'Quicksand',sans-serif; font-weight:600; text-align:center; min-height:52px; line-height:1.55}
+  #gstatus b{color:#ffd66e; font-family:'Fraunces',serif}
+  #gmoves{font-family:'Quicksand',sans-serif; font-weight:600; color:#70424f; font-size:13.5px; text-align:center;
+    margin-top:12px; line-height:1.9; min-height:24px}
 </style>
 </head>
 <body>
@@ -81,6 +93,30 @@
         <button type="button" data-demo="Q">Ratu</button>
         <button type="button" data-demo="K">Raja</button>
       </div>
+    </div>
+  </section>
+
+  <section class="sheet" style="--tilt:-.3deg">
+    <div class="tape tl"></div><div class="tape tr"></div>
+    <div class="kicker center">sekarang main beneran</div>
+    <h2 class="center">Lawan Jiwa Batman</h2>
+    <p class="small center" style="max-width:580px;margin:10px auto 0">
+      Papan latihan di atas buat bebas salah. Papan ini beneran: kamu pegang Putih dan gerak duluan, di seberang sana ada Jiwa Batman. Dia nggak marah kalau kalah, dia cuma ingat. Pilih levelnya sendiri, mulai dari yang paling gampang.
+    </p>
+    <div class="lvlrow" id="lvlrow">
+      <button type="button" class="lvlbtn on" data-lvl="1">Level 1 · Acak Total</button>
+      <button type="button" class="lvlbtn" data-lvl="2">Level 2 · Santai</button>
+      <button type="button" class="lvlbtn" data-lvl="3">Level 3 · Mikir</button>
+      <button type="button" class="lvlbtn" data-lvl="4">Level 4 · Batman Serius</button>
+    </div>
+    <div class="boardwrap">
+      <div id="gboard" aria-label="Papan catur lawan Jiwa Batman"></div>
+      <div id="gstatus"></div>
+      <div class="boardtools">
+        <button type="button" id="gnew">Partai Baru</button>
+        <button type="button" id="gundo">Mundur Satu Langkah</button>
+      </div>
+      <div id="gmoves"></div>
     </div>
   </section>
 
@@ -390,6 +426,393 @@
   });
 
   reset();
+})();
+</script>
+<script>
+/*ENGINE-START*/
+var ChessEngine=(function(){
+  var VAL={P:100,N:320,B:330,R:500,Q:900,K:20000};
+  var PST={
+    P:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
+    N:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+    B:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+    R:[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
+    Q:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+    K:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20]
+  };
+  function isWhite(p){ return p>='A' && p<='Z'; }
+  function colorOf(p){ return isWhite(p)?'w':'b'; }
+  function typeOf(p){ return p.toUpperCase(); }
+  function newGame(){
+    var b=new Array(64).fill(null);
+    var back=['R','N','B','Q','K','B','N','R'];
+    for(var f=0; f<8; f++){
+      b[f]=back[f]; b[8+f]='P'; b[48+f]='p'; b[56+f]=back[f].toLowerCase();
+    }
+    return {b:b, turn:'w', cast:{K:1,Q:1,k:1,q:1}, ep:-1, half:0, hist:[]};
+  }
+  function parseFEN(fen){
+    var parts=fen.split(' '), rows=parts[0].split('/');
+    var G={b:new Array(64).fill(null), turn:parts[1]||'w', cast:{K:0,Q:0,k:0,q:0}, ep:-1, half:0, hist:[]};
+    for(var r=0; r<8; r++){
+      var rank=7-r, f=0;
+      for(var i=0; i<rows[r].length; i++){
+        var ch=rows[r][i];
+        if(/\d/.test(ch)){ f+=parseInt(ch,10); }
+        else { G.b[rank*8+f]=ch; f++; }
+      }
+    }
+    var c=parts[2]||'-';
+    if(c.indexOf('K')>=0)G.cast.K=1; if(c.indexOf('Q')>=0)G.cast.Q=1;
+    if(c.indexOf('k')>=0)G.cast.k=1; if(c.indexOf('q')>=0)G.cast.q=1;
+    if(parts[3] && parts[3]!=='-'){ G.ep=(parseInt(parts[3][1],10)-1)*8 + (parts[3].charCodeAt(0)-97); }
+    return G;
+  }
+  function kingSq(G,color){
+    var k= color==='w'?'K':'k';
+    for(var i=0;i<64;i++) if(G.b[i]===k) return i;
+    return -1;
+  }
+  function isAttacked(G,sq,by){
+    var f=sq%8, r=(sq/8)|0, i, df, dr, nf, nr, t;
+    var pawn= by==='w'?'P':'p';
+    var pr= by==='w'? r-1 : r+1;
+    if(pr>=0 && pr<8){
+      for(df=-1; df<=1; df+=2){ nf=f+df; if(nf>=0 && nf<8 && G.b[pr*8+nf]===pawn) return true; }
+    }
+    var knight= by==='w'?'N':'n';
+    var ko=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+    for(i=0;i<8;i++){ nf=f+ko[i][0]; nr=r+ko[i][1]; if(nf>=0&&nf<8&&nr>=0&&nr<8 && G.b[nr*8+nf]===knight) return true; }
+    var king= by==='w'?'K':'k';
+    for(df=-1;df<=1;df++) for(dr=-1;dr<=1;dr++){ if(!df&&!dr) continue; nf=f+df; nr=r+dr; if(nf>=0&&nf<8&&nr>=0&&nr<8 && G.b[nr*8+nf]===king) return true; }
+    var dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+    for(i=0;i<8;i++){
+      nf=f; nr=r;
+      while(true){
+        nf+=dirs[i][0]; nr+=dirs[i][1];
+        if(nf<0||nf>7||nr<0||nr>7) break;
+        t=G.b[nr*8+nf];
+        if(t){
+          if(colorOf(t)===by){
+            var ty=typeOf(t);
+            if(i<4 && (ty==='R'||ty==='Q')) return true;
+            if(i>=4 && (ty==='B'||ty==='Q')) return true;
+          }
+          break;
+        }
+      }
+    }
+    return false;
+  }
+  function inCheck(G,color){ var k=kingSq(G,color); return k>=0 && isAttacked(G,k, color==='w'?'b':'w'); }
+  function pseudoMoves(G,color){
+    var ms=[], b=G.b, i, p, t, f, r;
+    function add(from,to,opt){ var m={from:from,to:to,piece:b[from],cap:b[to]||null,promo:null,ep:false,castle:null,dbl:false}; if(opt) for(var k in opt) m[k]=opt[k]; ms.push(m); }
+    for(i=0;i<64;i++){
+      p=b[i]; if(!p || colorOf(p)!==color) continue;
+      t=typeOf(p); f=i%8; r=(i/8)|0;
+      if(t==='P'){
+        var dir= color==='w'?1:-1, startRank= color==='w'?1:6, promoRank= color==='w'?7:0;
+        var one=i+dir*8;
+        if(!b[one]){
+          if(((one/8)|0)===promoRank){ ['Q','R','B','N'].forEach(function(pr){ add(i,one,{promo: color==='w'?pr:pr.toLowerCase()}); }); }
+          else add(i,one);
+          var two=i+dir*16;
+          if(r===startRank && !b[two]) add(i,two,{dbl:true});
+        }
+        for(var df=-1; df<=1; df+=2){
+          var nf=f+df; if(nf<0||nf>7) continue;
+          var to=i+dir*8+df;
+          if(b[to] && colorOf(b[to])!==color){
+            if(((to/8)|0)===promoRank){ ['Q','R','B','N'].forEach(function(pr){ add(i,to,{promo: color==='w'?pr:pr.toLowerCase()}); }); }
+            else add(i,to);
+          } else if(to===G.ep){ add(i,to,{ep:true, cap: color==='w'?'p':'P'}); }
+        }
+      } else if(t==='N' || t==='K'){
+        var offs= t==='N'? [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]] : [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+        for(var j=0;j<offs.length;j++){
+          var nf2=f+offs[j][0], nr2=r+offs[j][1];
+          if(nf2<0||nf2>7||nr2<0||nr2>7) continue;
+          var to2=nr2*8+nf2;
+          if(!b[to2] || colorOf(b[to2])!==color) add(i,to2);
+        }
+        if(t==='K'){
+          var home= color==='w'?0:56, enemy= color==='w'?'b':'w';
+          var ks= color==='w'?'K':'k', qs= color==='w'?'Q':'q';
+          if(G.cast[ks] && !b[home+5] && !b[home+6] && b[home+7]===(color==='w'?'R':'r')
+            && !isAttacked(G,home+4,enemy) && !isAttacked(G,home+5,enemy) && !isAttacked(G,home+6,enemy)) add(i,home+6,{castle:ks});
+          if(G.cast[qs] && !b[home+3] && !b[home+2] && !b[home+1] && b[home]===(color==='w'?'R':'r')
+            && !isAttacked(G,home+4,enemy) && !isAttacked(G,home+3,enemy) && !isAttacked(G,home+2,enemy)) add(i,home+2,{castle:qs});
+        }
+      } else {
+        var dirs2= t==='B'? [[1,1],[1,-1],[-1,1],[-1,-1]] : t==='R'? [[1,0],[-1,0],[0,1],[0,-1]] : [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+        for(var d=0; d<dirs2.length; d++){
+          var nf3=f, nr3=r;
+          while(true){
+            nf3+=dirs2[d][0]; nr3+=dirs2[d][1];
+            if(nf3<0||nf3>7||nr3<0||nr3>7) break;
+            var to3=nr3*8+nf3;
+            if(!b[to3]) add(i,to3);
+            else { if(colorOf(b[to3])!==color) add(i,to3); break; }
+          }
+        }
+      }
+    }
+    return ms;
+  }
+  function make(G,m){
+    var undo={m:m, cap:m.cap, cast:{K:G.cast.K,Q:G.cast.Q,k:G.cast.k,q:G.cast.q}, ep:G.ep, half:G.half};
+    G.hist.push(undo);
+    var b=G.b, piece=b[m.from];
+    b[m.from]=null;
+    if(m.ep){ var capSq= m.to + (G.turn==='w'? -8 : 8); undo.epCapSq=capSq; undo.epCap=b[capSq]; b[capSq]=null; }
+    b[m.to]= m.promo? m.promo : piece;
+    if(m.castle){
+      var home= G.turn==='w'?0:56;
+      if(m.to===home+6){ b[home+5]=b[home+7]; b[home+7]=null; }
+      else { b[home+3]=b[home]; b[home]=null; }
+    }
+    if(typeOf(piece)==='K'){ if(G.turn==='w'){ G.cast.K=0; G.cast.Q=0; } else { G.cast.k=0; G.cast.q=0; } }
+    if(m.from===0||m.to===0) G.cast.Q=0; if(m.from===7||m.to===7) G.cast.K=0;
+    if(m.from===56||m.to===56) G.cast.q=0; if(m.from===63||m.to===63) G.cast.k=0;
+    G.ep= m.dbl? (m.from+m.to)/2 : -1;
+    G.half= (typeOf(piece)==='P' || m.cap)? 0 : G.half+1;
+    G.turn= G.turn==='w'?'b':'w';
+  }
+  function unmake(G){
+    var undo=G.hist.pop(); if(!undo) return;
+    var m=undo.m, b=G.b;
+    G.turn= G.turn==='w'?'b':'w';
+    G.cast=undo.cast; G.ep=undo.ep; G.half=undo.half;
+    b[m.from]=m.piece;
+    b[m.to]= m.ep? null : (undo.cap||null);
+    if(m.ep){ b[undo.epCapSq]=undo.epCap; }
+    if(m.castle){
+      var home= G.turn==='w'?0:56;
+      if(m.to===home+6){ b[home+7]=b[home+5]; b[home+5]=null; }
+      else { b[home]=b[home+3]; b[home+3]=null; }
+    }
+  }
+  function legalMoves(G,color){
+    var out=[], ps=pseudoMoves(G,color);
+    for(var i=0;i<ps.length;i++){
+      make(G,ps[i]);
+      if(!inCheck(G,color)) out.push(ps[i]);
+      unmake(G);
+    }
+    return out;
+  }
+  function evaluate(G){
+    var s=0;
+    for(var i=0;i<64;i++){
+      var p=G.b[i]; if(!p) continue;
+      var ty=typeOf(p), w=isWhite(p), f=i%8, r=(i/8)|0;
+      var ti= w? (7-r)*8+f : r*8+f;
+      var v=VAL[ty]+PST[ty][ti];
+      s+= w? v : -v;
+    }
+    return s;
+  }
+  var MATE=100000;
+  function negamax(G,depth,alpha,beta,ply){
+    if(G.half>=100) return 0;
+    if(depth===0) return (G.turn==='w'?1:-1)*evaluate(G);
+    var moves=legalMoves(G,G.turn);
+    if(moves.length===0){
+      if(inCheck(G,G.turn)) return -MATE+ply;
+      return 0;
+    }
+    var best=-Infinity;
+    for(var i=0;i<moves.length;i++){
+      make(G,moves[i]);
+      var sc=-negamax(G,depth-1,-beta,-alpha,ply+1);
+      unmake(G);
+      if(sc>best) best=sc;
+      if(best>alpha) alpha=best;
+      if(alpha>=beta) break;
+    }
+    return best;
+  }
+  function chooseMove(G,level){
+    var moves=legalMoves(G,G.turn);
+    if(moves.length===0) return null;
+    if(level<=1) return moves[(Math.random()*moves.length)|0];
+    var depth= level===2?1 : level===3?2 : 3;
+    var jitter= level===2?30 : level===3?12 : 4;
+    var best=-Infinity, bestMs=[];
+    for(var i=0;i<moves.length;i++){
+      make(G,moves[i]);
+      var sc=-negamax(G,depth-1,-Infinity,Infinity,1) + (Math.random()*2-1)*jitter;
+      unmake(G);
+      if(sc>best+0.001){ best=sc; bestMs=[moves[i]]; }
+      else if(Math.abs(sc-best)<=0.001) bestMs.push(moves[i]);
+    }
+    return bestMs[(Math.random()*bestMs.length)|0];
+  }
+  function perft(G,depth){
+    if(depth===0) return 1;
+    var moves=legalMoves(G,G.turn), n=0;
+    for(var i=0;i<moves.length;i++){ make(G,moves[i]); n+=perft(G,depth-1); unmake(G); }
+    return n;
+  }
+  function insufficientMaterial(G){
+    var rest=[];
+    for(var i=0;i<64;i++){ var p=G.b[i]; if(p && typeOf(p)!=='K') rest.push(typeOf(p)); }
+    if(rest.length===0) return true;
+    if(rest.length===1 && (rest[0]==='B'||rest[0]==='N')) return true;
+    return false;
+  }
+  return {newGame:newGame, parseFEN:parseFEN, legalMoves:legalMoves, make:make, unmake:unmake,
+    inCheck:inCheck, chooseMove:chooseMove, perft:perft, insufficientMaterial:insufficientMaterial, typeOf:typeOf};
+})();
+/*ENGINE-END*/
+</script>
+<script>
+(function(){
+  var GLYPH={K:'\u265A',Q:'\u265B',R:'\u265C',B:'\u265D',N:'\u265E',P:'\u265F'};
+  var NAMES={P:'Pion',N:'Kuda',B:'Gajah',R:'Benteng',Q:'Ratu',K:'Raja'};
+  var LETTER={P:'',N:'N',B:'B',R:'R',Q:'Q',K:'K'};
+  var boardEl=document.getElementById('gboard');
+  var statusEl=document.getElementById('gstatus');
+  var movesEl=document.getElementById('gmoves');
+  var G=null, level=1, selected=-1, legalCache=[], gameOver=false, thinking=false, lastFrom=-1, lastTo=-1, moveLog=[];
+  function sqName(i){ return 'abcdefgh'[i%8] + (((i/8)|0)+1); }
+  function say(html){ statusEl.innerHTML=html; }
+  function batSay(text){ say('<b>Jiwa Batman:</b> ' + text); }
+  var LINES={
+    start:{
+      1:'Level 1. Aku gerak asal bunyi saja. Kalau di level ini kamu masih kalah, kita pura-pura ini tidak pernah terjadi.',
+      2:'Level 2. Aku mikir satu langkah. Lumayan buat pemanasan.',
+      3:'Level 3. Aku mulai membaca rencanamu. Pelan-pelan saja.',
+      4:'Level 4. Aku serius sekarang. Jangan menangis kalau kalah.'
+    },
+    moved:['Sudah. Giliranmu.', 'Begitu saja dulu. Lanjut.', 'Kita lihat kamu bisa apa.', 'Langkah kecil. Jangan diremehkan.'],
+    capture:['Itu pionmu? Sekarang pionku.', 'Kuambil. Pelajaran soal bidak yang tidak dijaga.', 'Gratis itu jarang baik, tapi kuambil juga.'],
+    captured:['Hmm. Itu tadi memang sengaja. Mungkin.', 'Kau ambil bidakku. Dicatat.', 'Boleh. Boleh juga.'],
+    checkToHer:'Skak. Tenang, rajamu masih bisa lari.',
+    checkToMe:'Oh. Skak buatku. Boleh juga.',
+    promo:'Pionmu jadi ratu. Cepat sekali besarnya.',
+    herWin:'Skakmat. ...Baik. Tuan Putri belajar lebih cepat dari dugaan Gotham. Kita main lagi.',
+    hisWin:'Skakmat. Pelan-pelan, dulu aku juga begitu. Yang penting kamu berani nyoba lagi.',
+    stale:'Remis. Tidak ada langkah legal yang tersisa. Aneh, tapi adil.',
+    draw:'Remis. Kita sepakati saja begitu.'
+  };
+  function pick(a){ return a[(Math.random()*a.length)|0]; }
+  function notation(m){
+    if(m.castle) return (m.to%8===6)? 'O-O' : 'O-O-O';
+    var s=LETTER[ChessEngine.typeOf(m.piece)];
+    if(ChessEngine.typeOf(m.piece)==='P' && m.cap) s+='abcdefgh'[m.from%8];
+    if(m.cap) s+='x';
+    s+=sqName(m.to);
+    if(m.promo) s+='='+ChessEngine.typeOf(m.promo);
+    return s;
+  }
+  function render(){
+    boardEl.innerHTML='';
+    var targets={};
+    legalCache.forEach(function(m){ targets[m.to]=m; });
+    for(var r=7;r>=0;r--){
+      for(var f=0;f<8;f++){
+        (function(i){
+          var btn=document.createElement('button');
+          btn.type='button';
+          btn.className='sq ' + (((f+r)%2===0)?'dark':'light');
+          var p=G.b[i];
+          if(i===selected) btn.classList.add('sel');
+          if(i===lastFrom || i===lastTo) btn.classList.add('last');
+          if(targets[i]) btn.classList.add(targets[i].cap||targets[i].ep? 'cap':'move');
+          var html='';
+          if(f===0) html+='<span class="coord">'+(r+1)+'</span>';
+          if(r===0) html+='<span class="coord" style="left:auto;right:3px;top:auto;bottom:2px">'+'abcdefgh'[f]+'</span>';
+          if(p) html+='<span class="'+(p>='A'&&p<='Z'?'pc-w':'pc-b')+'">'+GLYPH[ChessEngine.typeOf(p)]+'</span>';
+          btn.innerHTML=html;
+          btn.addEventListener('click', function(){ onSq(i); });
+          boardEl.appendChild(btn);
+        })(r*8+f);
+      }
+    }
+    movesEl.innerHTML=moveLog.map(function(t,i){ return (i%2===0? ((i/2+1)+'. ') : '') + t; }).join(' &nbsp; ');
+  }
+  function endCheck(afterColor){
+    var moves=ChessEngine.legalMoves(G, G.turn);
+    if(moves.length===0){
+      gameOver=true;
+      if(ChessEngine.inCheck(G, G.turn)){
+        if(G.turn==='w') batSay(LINES.herWin.replace('Skakmat.','Skakmat buatku.'));
+        else batSay(LINES.hisWin);
+      } else batSay(LINES.stale);
+      return true;
+    }
+    if(G.half>=100 || ChessEngine.insufficientMaterial(G)){ gameOver=true; batSay(LINES.draw); return true; }
+    return false;
+  }
+  function onSq(i){
+    if(gameOver || thinking || !G || G.turn!=='w') return;
+    var p=G.b[i];
+    if(selected>=0){
+      var mv=null;
+      for(var j=0;j<legalCache.length;j++) if(legalCache[j].to===i) mv=legalCache[j];
+      if(mv){ doHerMove(mv); return; }
+    }
+    if(p && p>='A' && p<='Z'){
+      selected=i;
+      legalCache=ChessEngine.legalMoves(G,'w').filter(function(m){ return m.from===i; });
+    } else { selected=-1; legalCache=[]; }
+    render();
+  }
+  function doHerMove(m){
+    selected=-1; legalCache=[];
+    var wasCheck=ChessEngine.inCheck(G,'b');
+    ChessEngine.make(G,m);
+    moveLog.push(notation(m));
+    lastFrom=m.from; lastTo=m.to;
+    render();
+    if(endCheck('w')) return;
+    if(m.promo) batSay(LINES.promo);
+    else if(ChessEngine.inCheck(G,'b')) batSay(LINES.checkToMe);
+    else if(m.cap && Math.random()<0.5) batSay(pick(LINES.captured));
+    thinking=true;
+    setTimeout(batMove, 650);
+  }
+  function batMove(){
+    thinking=false;
+    if(gameOver || !G || G.turn!=='b') return;
+    var m=ChessEngine.chooseMove(G, level);
+    if(!m){ endCheck('b'); return; }
+    ChessEngine.make(G,m);
+    moveLog.push(notation(m));
+    lastFrom=m.from; lastTo=m.to;
+    render();
+    if(endCheck('b')) return;
+    if(ChessEngine.inCheck(G,'w')) batSay(LINES.checkToHer);
+    else if(m.cap && Math.random()<0.55) batSay(pick(LINES.capture));
+    else if(Math.random()<0.35) batSay(pick(LINES.moved));
+    else say('Giliranmu, Tuan Putri.');
+  }
+  function newGame(){
+    G=ChessEngine.newGame();
+    selected=-1; legalCache=[]; gameOver=false; thinking=false; lastFrom=-1; lastTo=-1; moveLog=[];
+    render();
+    batSay(LINES.start[level]);
+  }
+  document.getElementById('lvlrow').addEventListener('click', function(e){
+    var btn=e.target.closest('[data-lvl]'); if(!btn) return;
+    level=parseInt(btn.getAttribute('data-lvl'),10);
+    var all=document.querySelectorAll('#lvlrow .lvlbtn');
+    for(var i=0;i<all.length;i++) all[i].classList.toggle('on', all[i]===btn);
+    newGame();
+  });
+  document.getElementById('gnew').addEventListener('click', newGame);
+  document.getElementById('gundo').addEventListener('click', function(){
+    if(thinking || !G) return;
+    if(G.hist.length>=2){ ChessEngine.unmake(G); ChessEngine.unmake(G); moveLog.pop(); moveLog.pop(); }
+    else if(G.hist.length===1){ ChessEngine.unmake(G); moveLog.pop(); }
+    else return;
+    gameOver=false; selected=-1; legalCache=[]; lastFrom=-1; lastTo=-1;
+    render();
+    batSay('Mundur. Tidak ada yang ingat langkah itu pernah ada.');
+  });
+  newGame();
 })();
 </script>
 </body>
