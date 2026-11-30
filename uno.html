@@ -47,23 +47,41 @@
   .batstage.gone{display:none}
   .stfig{width:168px; flex:0 0 auto; transform-origin:50% 92%}
   .stsvg{width:100%; height:auto; display:block; overflow:visible}
-  .stside{max-width:270px; padding-bottom:16px}
-  .stname{font-weight:700; color:#241a35; font-size:15px}
-  .stbubble{margin-top:8px; background:#fff; border:2px solid #241a35; color:#3a2b33; border-radius:14px; padding:8px 12px; font-size:14.5px; line-height:1.45; opacity:0; transform:translateY(4px); transition:opacity .3s, transform .3s}
+  .stside{max-width:280px; padding-bottom:16px}
+  .stname{font-weight:700; color:#241a35; font-size:16px}
+  .stbubble{margin-top:8px; background:#fff; border:2.5px solid #241a35; color:#2c1e26; border-radius:14px; padding:11px 14px; font-size:16.5px; font-weight:600; line-height:1.5; box-shadow:3px 3px 0 rgba(36,26,53,.85); opacity:0; transform:translateY(4px); transition:opacity .3s, transform .3s}
   .stbubble.show{opacity:1; transform:none}
-  .stfig .eye, .stfig .mo{display:none}
+  .stfig .eye, .stfig .mo, .stfig .tongue, .stfig .browx, .stfig .steam, .stfig .thinkq, .stfig .blush{display:none}
+  .stfig.m-bete .eye-bete, .stfig.m-bete .mo-flat{display:block}
+  .stfig.m-angry .blush{display:block}
+  .stfig.m-bete{animation:stBreathe 4.2s ease-in-out infinite}
+  .stfig .mo-angry{transform-box:fill-box; transform-origin:center}
+  .stfig.m-angry .mo-angry{animation:stGrumble .3s ease-in-out infinite}
+  @keyframes stGrumble{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.6)}}
   .stfig.m-idle .eye-norm, .stfig.m-idle .mo-flat{display:block}
   .stfig.m-taunt .eye-smug, .stfig.m-taunt .mo-grin{display:block}
+  .stfig.m-tease .eye-smug, .stfig.m-tease .mo-grin, .stfig.m-tease .tongue{display:block}
   .stfig.m-sad .eye-sad, .stfig.m-sad .mo-sad{display:block}
   .stfig.m-lose .eye-sad, .stfig.m-lose .mo-sad{display:block}
   .stfig.m-shock .eye-shock, .stfig.m-shock .mo-open{display:block}
-  .stfig.m-win .eye-happy, .stfig.m-win .mo-smile{display:block}
+  .stfig.m-win .eye-happy, .stfig.m-win .mo-grin, .stfig.m-win .tongue{display:block}
+  .stfig.m-angry .eye-angry, .stfig.m-angry .mo-angry, .stfig.m-angry .brow-angry, .stfig.m-angry .steam{display:block}
+  .stfig.m-think .eye-think, .stfig.m-think .mo-flat, .stfig.m-think .thinkq{display:block}
   .stfig.m-idle{animation:stBreathe 3.2s ease-in-out infinite}
   .stfig.m-taunt{animation:stTaunt 1.1s ease-in-out infinite}
+  .stfig.m-tease{animation:stTaunt .9s ease-in-out infinite}
   .stfig.m-sad{animation:stSad 3.6s ease-in-out infinite}
-  .stfig.m-lose{animation:stSad 4.4s ease-in-out infinite}
+  .stfig.m-lose{animation:stLose 4.4s ease-in-out infinite}
   .stfig.m-shock{animation:stShake .45s linear 2}
   .stfig.m-win{animation:stHop 1s ease-in-out infinite}
+  .stfig.m-angry{animation:stAngry .8s ease-in-out 2}
+  .stfig.m-think{animation:stThink 2.8s ease-in-out infinite}
+  .stfig .steam{animation:stSteam 1s ease-in-out infinite}
+  .stfig .thinkq{animation:stBob 1.6s ease-in-out infinite}
+  @keyframes stAngry{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.6deg) translateX(-2px)}75%{transform:rotate(1.6deg) translateX(2px)}}
+  @keyframes stThink{0%,100%{transform:rotate(1.6deg) translateY(0)}50%{transform:rotate(2.6deg) translateY(-2px)}}
+  @keyframes stSteam{0%,100%{opacity:.55}50%{opacity:1}}
+  @keyframes stBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   .stfig .stcards{transition:transform .45s ease; transform-origin:165px 140px}
   .stfig.m-taunt .stcards, .stfig.m-win .stcards{transform:translateY(-16px) rotate(-5deg)}
   .stfig .sthead{transition:transform .45s ease; transform-origin:110px 60px}
@@ -71,7 +89,8 @@
   .stfig.m-lose .sthead{transform:translateY(7px) rotate(-2deg)}
   @keyframes stBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   @keyframes stTaunt{0%,100%{transform:scale(1.05) rotate(-1.2deg)}50%{transform:scale(1.09) rotate(1.2deg) translateY(-2px)}}
-  @keyframes stSad{0%,100%{transform:translateY(3px) rotate(-1.6deg)}50%{transform:translateY(5px) rotate(-.6deg)}}
+  @keyframes stSad{0%,100%{transform:translateY(3px) rotate(-1.6deg) scale(.94)}50%{transform:translateY(5px) rotate(-.6deg) scale(.94)}}
+  @keyframes stLose{0%,100%{transform:translateY(5px) rotate(-2deg) scale(.9)}50%{transform:translateY(7px) rotate(-1deg) scale(.9)}}
   @keyframes stShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
   @keyframes stHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}}
   .ctlbtn.main{background:linear-gradient(135deg,#f2a7c3,#d9577f); color:#fff; border:none}
@@ -269,7 +288,7 @@
     <div class="batstage gone" id="batStage">
       <div class="stfig m-idle" id="stFig">
         <svg viewBox="0 0 220 160" class="stsvg" aria-hidden="true">
-          <path d="M30 158 Q22 70 62 40 L158 40 Q198 70 190 158 L168 146 L150 158 L132 147 L110 158 L88 147 L70 158 L52 146 Z" fill="#171221"/>
+          <path d="M52 158 Q56 112 84 99 L136 99 Q164 112 168 158 Z" fill="#1d1529"/>
           <g class="stcards">
             <g transform="rotate(-14 150 118)"><rect x="136" y="96" width="30" height="44" rx="5" fill="#241a35" stroke="#ffd66e" stroke-width="2"/></g>
             <g transform="rotate(0 158 118)"><rect x="150" y="94" width="30" height="44" rx="5" fill="#1d1529" stroke="#ffd66e" stroke-width="2"/></g>
@@ -283,12 +302,21 @@
             <g class="eye eye-sad"><path d="M84 63 L104 58 L103 63 L85 67 Z" fill="#f4fbff"/><path d="M136 63 L116 58 L117 63 L135 67 Z" fill="#f4fbff"/></g>
             <g class="eye eye-happy"><path d="M84 63 Q94 55 104 63" stroke="#f4fbff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M116 63 Q126 55 136 63" stroke="#f4fbff" stroke-width="4" fill="none" stroke-linecap="round"/></g>
             <g class="eye eye-shock"><circle cx="94" cy="61" r="5.5" fill="#f4fbff"/><circle cx="126" cy="61" r="5.5" fill="#f4fbff"/></g>
+            <g class="eye eye-angry"><path d="M84 64 L104 60 L103 65 L85 68 Z" fill="#f4fbff"/><path d="M136 64 L116 60 L117 65 L135 68 Z" fill="#f4fbff"/></g>
+            <g class="eye eye-think"><path d="M84 54 L104 57 L102 61 L86 59 Z" fill="#f4fbff"/><path d="M136 54 L116 57 L118 61 L134 59 Z" fill="#f4fbff"/></g>
+            <g class="eye eye-bete"><path d="M84 62 L104 62 L103 66 L85 66 Z" fill="#f4fbff"/><path d="M136 62 L116 62 L117 66 L135 66 Z" fill="#f4fbff"/><path d="M84 60 L104 60" stroke="#0c0815" stroke-width="3.4" stroke-linecap="round"/><path d="M136 60 L116 60" stroke="#0c0815" stroke-width="3.4" stroke-linecap="round"/></g>
+            <g class="browx brow-angry"><path d="M82 51 L106 60" stroke="#0c0815" stroke-width="5" stroke-linecap="round"/><path d="M138 51 L114 60" stroke="#0c0815" stroke-width="5" stroke-linecap="round"/></g>
+            <g class="steam"><circle cx="54" cy="36" r="6" fill="#cfd6dd" opacity=".85"/><circle cx="46" cy="27" r="4" fill="#cfd6dd" opacity=".7"/><circle cx="166" cy="36" r="6" fill="#cfd6dd" opacity=".85"/><circle cx="174" cy="27" r="4" fill="#cfd6dd" opacity=".7"/></g>
+            <text class="thinkq" x="158" y="30" font-size="27" font-weight="700" fill="#ffd66e" stroke="#241a35" stroke-width=".6">?</text>
             <path d="M88 76 Q110 68 132 76 Q130 94 110 95 Q90 94 88 76Z" fill="#eda87e"/>
+            <g class="blush"><ellipse cx="93" cy="81" rx="9" ry="5" fill="#e0483e" opacity=".5"/><ellipse cx="127" cy="81" rx="9" ry="5" fill="#e0483e" opacity=".5"/></g>
             <path class="mo mo-flat" d="M100 86 L120 86" stroke="#9c5636" stroke-width="2.6" stroke-linecap="round" fill="none"/>
             <path class="mo mo-grin" d="M99 84 Q110 92 122 83" stroke="#9c5636" stroke-width="2.6" fill="none" stroke-linecap="round"/>
             <path class="mo mo-sad" d="M100 90 Q110 82 120 90" stroke="#9c5636" stroke-width="2.6" fill="none" stroke-linecap="round"/>
             <ellipse class="mo mo-open" cx="110" cy="87" rx="4.6" ry="6" fill="#7c3f21"/>
+            <ellipse class="mo mo-angry" cx="110" cy="89" rx="5.5" ry="3.6" fill="#7c3f21"/>
             <path class="mo mo-smile" d="M98 83 Q110 93 122 83" stroke="#9c5636" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path class="tongue" d="M102 91 Q110 110 118 91 Q110 95 102 91 Z" fill="#e77ca2" stroke="#c75b83" stroke-width="1.6"/>
           </g>
           <ellipse cx="110" cy="128" rx="24" ry="14" fill="none" stroke="#ffd66e" stroke-width="3"/>
           <path d="M110 116 L114 124 Q122 115 134 119 Q128 125 129 130 Q124 124 119 127 Q116 121 110 125 Q104 121 101 127 Q96 124 91 130 Q92 125 86 119 Q98 115 106 124 Z" fill="#ffd66e"/>
@@ -587,24 +615,25 @@
   var STAGE_LINES={
     taunt:['Lihat kartuku. Tinggal segini.', 'Mendekatlah ke layar. Biar jelas siapa yang mau menang.'],
     sad:['Kartumu tinggal dikit... teleponnya jangan ikut habis, ya.', 'Hmm. Tuan Putri mau menang lagi, rupanya.'],
-    shock:['...Itu tadi barusan apa.', 'Kejam. Tapi dicatat.']
+    shock:['...Itu tadi barusan apa.', 'Kejam. Tapi dicatat.'],
+    angry:['Cukup. Ini sudah yang ke-sekian kalinya.', 'Plus lagi. Plus lagi. Semuanya dicatat.', 'Bisa-bisanya... iya, aku lagi ngomel. Kenapa memang.'],
+    bete:['Hmph.', 'Iya, iya. Lanjut saja sana.'],
+    think:['Hmm...', 'Sebentar. Lagi kupilih kartu yang paling ngeselin.'],
+    tease:['Ambil lagi. Sampai penuh itu tangan.', 'Kasian. Tapi seru.']
   };
-  var stMood='', stLockUntil=0, stShockUntil=0, stPrevBat=-1, stPrevRound=-1, stBubbleTimer=null;
+  var stMood='', stLockUntil=0, stBurstUntil=0, stBurstMood='', stPrevBat=-1, stPrevMel=-1, stPrevRound=-1, stBombCount=0;
   function setStageMood(m, line){
     var fig=$('stFig'); if(!fig) return;
-    if(m===stMood) return;
+    var b=$('stBubble');
+    if(m===stMood){
+      if(line && b && b.textContent!==line){ b.textContent=line; b.classList.add('show'); }
+      return;
+    }
     stMood=m;
     fig.className='stfig m-'+m;
-    var b=$('stBubble'); if(!b) return;
-    if(line){
-      b.textContent=line;
-      b.classList.add('show');
-      clearTimeout(stBubbleTimer);
-      stBubbleTimer=setTimeout(function(){ b.classList.remove('show'); }, 3400);
-    } else {
-      b.classList.remove('show');
-    }
+    if(line && b){ b.textContent=line; b.classList.add('show'); }
   }
+  function burst(m, line, ms){ stBurstMood=m; stBurstUntil=Date.now()+ms; setStageMood(m, line); }
   function updateBatMood(){
     var st=$('batStage'); if(!st) return;
     var show=!tableBox.classList.contains('gone');
@@ -612,17 +641,34 @@
     if(!show){ stPrevRound=-1; return; }
     var now=Date.now();
     var bc=handOf('bat').length, mc=handOf('mel').length;
-    if(stPrevRound!==roundNo){ stPrevRound=roundNo; stPrevBat=bc; stLockUntil=0; }
-    else {
-      if(stPrevBat>=0 && bc-stPrevBat>=2 && roundActive) stShockUntil=now+1700;
-      stPrevBat=bc;
+    if(stPrevRound!==roundNo){
+      stPrevRound=roundNo; stPrevBat=bc; stPrevMel=mc; stLockUntil=0; stBombCount=0; stBurstUntil=0;
+      var bb=$('stBubble'); if(bb){ bb.classList.remove('show'); bb.textContent=''; }
+    } else {
+      if(roundActive && stPrevBat>=0){
+        var db=bc-stPrevBat, dm=mc-stPrevMel;
+        if(db>=2){
+          stBombCount++;
+          if(stBombCount>=2) burst('angry', pick(STAGE_LINES.angry), 2400);
+          else burst('shock', pick(STAGE_LINES.shock), 1700);
+        }
+        else if(dm>=3) burst('tease', pick(STAGE_LINES.tease), 2200);
+      }
+      stPrevBat=bc; stPrevMel=mc;
     }
     if(now<stLockUntil) return;
-    if(now<stShockUntil){ setStageMood('shock', pick(STAGE_LINES.shock)); return; }
+    if(now<stBurstUntil){ if(stMood!==stBurstMood) setStageMood(stBurstMood); return; }
     if(!roundActive){ setStageMood('idle'); return; }
-    if(pendingDraw>0 && turn==='bat'){ setStageMood('shock', pick(STAGE_LINES.shock)); return; }
+    if(pendingDraw>0 && turn==='bat'){
+      if(pendingDraw>=6 || stBombCount>=1) setStageMood('angry', pick(STAGE_LINES.angry));
+      else setStageMood('shock', pick(STAGE_LINES.shock));
+      return;
+    }
     if(bc>=1 && bc<=2){ setStageMood('taunt', pick(STAGE_LINES.taunt)); return; }
     if(mc>=1 && mc<=2){ setStageMood('sad', pick(STAGE_LINES.sad)); return; }
+    if(stBombCount>=2){ setStageMood('angry', pick(STAGE_LINES.angry)); return; }
+    if(stBombCount===1 && turn==='mel'){ setStageMood('bete', pick(STAGE_LINES.bete)); return; }
+    if(turn==='bat'){ setStageMood('think', Math.random()<0.4? pick(STAGE_LINES.think):null); return; }
     setStageMood('idle');
   }
 
