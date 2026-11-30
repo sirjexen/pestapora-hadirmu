@@ -58,6 +58,41 @@
   #gstatus{background:#241a35; color:#fdf6ec; border-radius:12px; padding:13px 18px; margin-top:16px;
     font-family:'Quicksand',sans-serif; font-weight:600; text-align:center; min-height:52px; line-height:1.55}
   #gstatus b{color:#ffd66e; font-family:'Fraunces',serif}
+  /* ===== panggung Batman berekspresi ===== */
+  .cststage{display:flex; gap:14px; align-items:flex-end; justify-content:center; margin:18px auto 2px; max-width:540px}
+  .cststage.gone{display:none}
+  .cstfig{width:168px; flex:0 0 auto; transform-origin:50% 92%}
+  .cstsvg{width:100%; height:auto; display:block; overflow:visible}
+  .cstside{max-width:280px; padding-bottom:16px}
+  .cstname{font-weight:700; color:#241a35; font-size:16px}
+  .cstbubble{margin-top:8px; background:#fff; border:2.5px solid #241a35; color:#2c1e26; border-radius:14px; padding:11px 14px; font-size:16.5px; font-weight:600; line-height:1.5; box-shadow:3px 3px 0 rgba(36,26,53,.85); opacity:0; transform:translateY(4px); transition:opacity .3s, transform .3s}
+  .cstbubble.show{opacity:1; transform:none}
+  .cstfig .eye, .cstfig .mo, .cstfig .tongue, .cstfig .browx, .cstfig .steam, .cstfig .thinkq, .cstfig .blush, .cstfig .spark, .cstfig .zzz, .cstfig .tear, .cstfig .flexarms{display:none}
+  .cstfig.m-win .flexarms{display:block}
+  .cstfig.m-win .stcards{display:none}
+  .cstfig.m-sleep .eye-sleep, .cstfig.m-sleep .mo-flat, .cstfig.m-sleep .zzz{display:block}
+  .cstfig.m-excited .eye-happy, .cstfig.m-excited .mo-excited, .cstfig.m-excited .spark{display:block}
+  .cstfig.m-win .spark{display:block}
+  .cstfig.m-sad .tear, .cstfig.m-lose .tear{display:block}
+  .cstfig.m-sleep{animation:cstNod 3.4s ease-in-out infinite}
+  .cstfig.m-excited{animation:cstExcited .7s ease-in-out infinite}
+  .cstfig .tear{animation:cstTear 1.8s ease-in infinite}
+  .cstfig .zzz{animation:cstZzz 2.6s ease-in-out infinite}
+  .cstfig .spark{animation:cstSparkle 1.1s ease-in-out infinite}
+  .cstfig .tongue{transform-box:fill-box; transform-origin:top center; animation:cstTongue 1.2s ease-in-out infinite}
+  @keyframes cstNod{0%,100%{transform:rotate(0) translateY(2px)}30%{transform:rotate(-3deg) translateY(5px)}55%{transform:rotate(-3.5deg) translateY(6px)}75%{transform:rotate(0) translateY(2px)}}
+  @keyframes cstExcited{0%,100%{transform:translateY(0) scale(1.04)}40%{transform:translateY(-10px) scale(1.07)}}
+  @keyframes cstTear{0%{transform:translateY(0); opacity:0}25%{opacity:1}80%{transform:translateY(9px); opacity:0}100%{transform:translateY(9px); opacity:0}}
+  @keyframes cstZzz{0%,100%{transform:translateY(0); opacity:.75}50%{transform:translateY(-5px); opacity:1}}
+
+  #gwin{position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    background:rgba(36,26,53,.85); border-radius:10px; z-index:5; text-align:center; padding:18px}
+  #gwinTitle{font-family:'Fraunces',serif; font-size:clamp(30px,8vw,46px); color:#ffd66e; letter-spacing:1px; line-height:1.1}
+  #gwinSub{color:#fdf6ec; font-family:'Quicksand',sans-serif; font-weight:600; line-height:1.6; max-width:420px}
+  #gwinBtns{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:6px}
+  #gwinBtns button{border:2px solid #ffd66e; background:#ffd66e; color:#241a35; cursor:pointer; border-radius:999px;
+    height:44px; padding:0 20px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px}
+  #gwinBtns button.ghost{background:transparent; color:#ffd66e}
   #gmoves{font-family:'Quicksand',sans-serif; font-weight:600; color:#70424f; font-size:13.5px; text-align:center;
     margin-top:12px; line-height:1.9; min-height:24px}
 </style>
@@ -101,7 +136,7 @@
     <div class="kicker center">sekarang main beneran</div>
     <h2 class="center">Lawan Jiwa Batman</h2>
     <p class="small center" style="max-width:580px;margin:10px auto 0">
-      Papan latihan di atas buat bebas salah. Papan ini beneran: kamu pegang Putih dan gerak duluan, di seberang sana ada Jiwa Batman. Dia nggak marah kalau kalah, dia cuma ingat. Pilih levelnya sendiri, mulai dari yang paling gampang.
+      Papan latihan di atas buat bebas salah. Papan ini beneran: kamu pilih sendiri pegang Putih atau Hitam, di seberang sana ada Jiwa Batman. Dia nggak marah kalau kalah, dia cuma ingat. Pilih levelnya sendiri, mulai dari yang paling gampang.
     </p>
     <div class="lvlrow" id="lvlrow">
       <button type="button" class="lvlbtn on" data-lvl="1">Level 1 · Acak Total</button>
@@ -109,8 +144,65 @@
       <button type="button" class="lvlbtn" data-lvl="3">Level 3 · Mikir</button>
       <button type="button" class="lvlbtn" data-lvl="4">Level 4 · Batman Serius</button>
     </div>
+    <div class="lvlrow" id="siderow">
+      <button type="button" class="lvlbtn sidebtn on" data-side="w">Pegang Putih</button>
+      <button type="button" class="lvlbtn sidebtn" data-side="b">Pegang Hitam</button>
+      <button type="button" class="lvlbtn" id="gflip">Putar Papan</button>
+    </div>
     <div class="boardwrap">
-      <div id="gboard" aria-label="Papan catur lawan Jiwa Batman"></div>
+    <div class="cststage" id="cstStage">
+      <div class="cstfig m-idle" id="cstFig">
+        <svg viewBox="0 0 220 160" class="cstsvg" aria-hidden="true">
+          <path d="M52 158 Q56 112 84 99 L136 99 Q164 112 168 158 Z" fill="#1d1529"/>
+          <g class="stcards">
+            <g transform="rotate(-14 150 118)"><rect x="136" y="96" width="30" height="44" rx="5" fill="#241a35" stroke="#ffd66e" stroke-width="2"/></g>
+            <g transform="rotate(0 158 118)"><rect x="150" y="94" width="30" height="44" rx="5" fill="#1d1529" stroke="#ffd66e" stroke-width="2"/></g>
+            <g transform="rotate(14 166 118)"><rect x="164" y="96" width="30" height="44" rx="5" fill="#241a35" stroke="#ffd66e" stroke-width="2"/></g>
+            <ellipse cx="165" cy="140" rx="16" ry="6" fill="#eda87e"/>
+          </g>
+          <g class="sthead">
+            <path d="M74 14 L86 44 Q96 37 110 37 Q124 37 134 44 L146 14 L150 52 Q150 84 132 98 L88 98 Q70 84 70 52 Z" fill="#241a35"/>
+            <g class="eye eye-norm"><path d="M84 58 L104 63 L102 68 L86 64 Z" fill="#f4fbff"/><path d="M136 58 L116 63 L118 68 L134 64 Z" fill="#f4fbff"/></g>
+            <g class="eye eye-smug"><path d="M84 61 L104 63 L104 66 L84 65 Z" fill="#f4fbff"/><path d="M136 61 L116 63 L116 66 L136 65 Z" fill="#f4fbff"/><path d="M84 59 L104 60" stroke="#0c0815" stroke-width="3" stroke-linecap="round"/><path d="M136 59 L116 60" stroke="#0c0815" stroke-width="3" stroke-linecap="round"/></g>
+            <g class="eye eye-sad"><path d="M84 63 L104 58 L103 63 L85 67 Z" fill="#f4fbff"/><path d="M136 63 L116 58 L117 63 L135 67 Z" fill="#f4fbff"/></g>
+            <g class="eye eye-happy"><path d="M84 63 Q94 55 104 63" stroke="#f4fbff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M116 63 Q126 55 136 63" stroke="#f4fbff" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+            <g class="eye eye-shock"><circle cx="94" cy="61" r="5.5" fill="#f4fbff"/><circle cx="126" cy="61" r="5.5" fill="#f4fbff"/></g>
+            <g class="eye eye-angry"><path d="M84 64 L104 60 L103 65 L85 68 Z" fill="#f4fbff"/><path d="M136 64 L116 60 L117 65 L135 68 Z" fill="#f4fbff"/></g>
+            <g class="eye eye-think"><path d="M84 54 L104 57 L102 61 L86 59 Z" fill="#f4fbff"/><path d="M136 54 L116 57 L118 61 L134 59 Z" fill="#f4fbff"/></g>
+            <g class="eye eye-bete"><path d="M84 62 L104 62 L103 66 L85 66 Z" fill="#f4fbff"/><path d="M136 62 L116 62 L117 66 L135 66 Z" fill="#f4fbff"/><path d="M84 60 L104 60" stroke="#0c0815" stroke-width="3.4" stroke-linecap="round"/><path d="M136 60 L116 60" stroke="#0c0815" stroke-width="3.4" stroke-linecap="round"/></g>
+            <g class="eye eye-sleep"><path d="M84 60 Q94 67 104 60" stroke="#f4fbff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M116 60 Q126 67 136 60" stroke="#f4fbff" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+            <g class="browx brow-angry"><path d="M82 51 L106 60" stroke="#0c0815" stroke-width="5" stroke-linecap="round"/><path d="M138 51 L114 60" stroke="#0c0815" stroke-width="5" stroke-linecap="round"/></g>
+            <g class="steam"><circle cx="54" cy="36" r="6" fill="#cfd6dd" opacity=".85"/><circle cx="46" cy="27" r="4" fill="#cfd6dd" opacity=".7"/><circle cx="166" cy="36" r="6" fill="#cfd6dd" opacity=".85"/><circle cx="174" cy="27" r="4" fill="#cfd6dd" opacity=".7"/></g>
+            <text class="thinkq" x="158" y="30" font-size="27" font-weight="700" fill="#ffd66e" stroke="#241a35" stroke-width=".6">?</text>
+            <path d="M88 76 Q110 68 132 76 Q130 94 110 95 Q90 94 88 76Z" fill="#eda87e"/>
+            <g class="blush"><ellipse cx="93" cy="81" rx="9" ry="5" fill="#e0483e" opacity=".5"/><ellipse cx="127" cy="81" rx="9" ry="5" fill="#e0483e" opacity=".5"/></g>
+            <path class="tear" d="M88 66 Q83 74 88 79 Q93 74 88 66Z" fill="#7cc4ff"/>
+            <path class="mo mo-flat" d="M100 86 L120 86" stroke="#9c5636" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <path class="mo mo-grin" d="M99 84 Q110 92 122 83" stroke="#9c5636" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path class="mo mo-sad" d="M100 90 Q110 82 120 90" stroke="#9c5636" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <ellipse class="mo mo-open" cx="110" cy="87" rx="4.6" ry="6" fill="#7c3f21"/>
+            <ellipse class="mo mo-angry" cx="110" cy="89" rx="5.5" ry="3.6" fill="#7c3f21"/>
+            <path class="mo mo-excited" d="M95 82 Q110 98 125 82 Q110 90 95 82 Z" fill="#ffffff" stroke="#9c5636" stroke-width="2"/>
+            <path class="mo mo-smile" d="M98 83 Q110 93 122 83" stroke="#9c5636" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <g class="tongue"><path d="M100 85 Q110 115 120 85 Q110 92 100 85 Z" fill="#e77ca2" stroke="#c75b83" stroke-width="2"/><path d="M110 94 L110 108" stroke="#c75b83" stroke-width="1.6" stroke-linecap="round"/></g>
+          </g>
+          <g class="spark"><path d="M40 30 L42.5 38 L50 40 L42.5 42 L40 50 L37.5 42 L30 40 L37.5 38 Z" fill="#ffd66e"/><path d="M182 22 L184 28.5 L190.5 30.5 L184 32.5 L182 39 L180 32.5 L173.5 30.5 L180 28.5 Z" fill="#ffd66e"/><path d="M188 74 L189.6 79.5 L195 81 L189.6 82.6 L188 88 L186.4 82.6 L181 81 L186.4 79.5 Z" fill="#f7c3d8"/></g>
+          <g class="zzz"><text x="148" y="34" font-size="24" font-weight="700" fill="#aeb9ff" stroke="#241a35" stroke-width=".5">Z</text><text x="166" y="20" font-size="17" font-weight="700" fill="#aeb9ff" stroke="#241a35" stroke-width=".5">Z</text><text x="180" y="10" font-size="12" font-weight="700" fill="#aeb9ff" stroke="#241a35" stroke-width=".5">Z</text></g>
+          <g class="flexarms"><path d="M60 106 L36 106 L36 84" stroke="#241a35" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="47" cy="103" r="9" fill="#241a35"/><circle cx="36" cy="79" r="8" fill="#eda87e"/><path d="M160 106 L184 106 L184 84" stroke="#241a35" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="173" cy="103" r="9" fill="#241a35"/><circle cx="184" cy="79" r="8" fill="#eda87e"/></g>
+          <ellipse cx="110" cy="128" rx="26" ry="15" fill="none" stroke="#ffd66e" stroke-width="3"/>
+          <path d="M110 118 L113 123 C118 119 126 116 134 119 C131 122 130 125 131 129 C127 126 122 126 119 129 C116 131 113 131 110 129 C107 131 104 131 101 129 C98 126 93 126 89 129 C90 125 89 122 86 119 C94 116 102 119 107 123 Z" fill="#ffd66e"/>
+        </svg>
+      </div>
+      <div class="cstside">
+        <div class="cstname">Batman nemenin dari seberang papan</div>
+        <div class="cstbubble" id="cstBubble"></div>
+      </div>
+    </div>
+
+      <div style="position:relative">
+        <div id="gboard" aria-label="Papan catur lawan Jiwa Batman"></div>
+        <div id="gwin"><div id="gwinTitle">KAMU MENANG</div><div id="gwinSub"></div><div id="gwinBtns"><button type="button" id="gwinAgain">Main Lagi</button><button type="button" class="ghost" id="gwinLook">Lihat Papan Dulu</button></div></div>
+      </div>
       <div id="gstatus"></div>
       <div class="boardtools">
         <button type="button" id="gnew">Partai Baru</button>
@@ -655,6 +747,19 @@ var ChessEngine=(function(){
     for(var i=0;i<moves.length;i++){ make(G,moves[i]); n+=perft(G,depth-1); unmake(G); }
     return n;
   }
+  function bestCapture(G,color){
+    var moves=legalMoves(G,color), best=null;
+    var enemy= color==='w'?'b':'w';
+    for(var i=0;i<moves.length;i++){
+      var m=moves[i];
+      if(!m.cap) continue;
+      make(G,m);
+      var gain=VAL[typeOf(m.cap)] - (isAttacked(G,m.to,enemy)? VAL[typeOf(m.piece)] : 0);
+      unmake(G);
+      if(!best || gain>best.gain) best={move:m, gain:gain, capType:typeOf(m.cap), to:m.to};
+    }
+    return best;
+  }
   function insufficientMaterial(G){
     var rest=[];
     for(var i=0;i<64;i++){ var p=G.b[i]; if(p && typeOf(p)!=='K') rest.push(typeOf(p)); }
@@ -663,7 +768,8 @@ var ChessEngine=(function(){
     return false;
   }
   return {newGame:newGame, parseFEN:parseFEN, legalMoves:legalMoves, make:make, unmake:unmake,
-    inCheck:inCheck, chooseMove:chooseMove, perft:perft, insufficientMaterial:insufficientMaterial, typeOf:typeOf};
+    inCheck:inCheck, chooseMove:chooseMove, perft:perft, insufficientMaterial:insufficientMaterial, typeOf:typeOf,
+    isAttacked:isAttacked, bestCapture:bestCapture, VAL:VAL};
 })();
 /*ENGINE-END*/
 </script>
@@ -671,14 +777,29 @@ var ChessEngine=(function(){
 (function(){
   var GLYPH={K:'\u265A',Q:'\u265B',R:'\u265C',B:'\u265D',N:'\u265E',P:'\u265F'};
   var NAMES={P:'Pion',N:'Kuda',B:'Gajah',R:'Benteng',Q:'Ratu',K:'Raja'};
+  var PNAMES={Q:'Menteri',R:'Benteng',B:'Gajah',N:'Kuda',P:'Pion'};
   var LETTER={P:'',N:'N',B:'B',R:'R',Q:'Q',K:'K'};
+  var CE=ChessEngine;
   var boardEl=document.getElementById('gboard');
   var statusEl=document.getElementById('gstatus');
   var movesEl=document.getElementById('gmoves');
-  var G=null, level=1, selected=-1, legalCache=[], gameOver=false, thinking=false, lastFrom=-1, lastTo=-1, moveLog=[];
+  var winEl=document.getElementById('gwin');
+  var G=null, level=1, herColor='w', viewSide='w', selected=-1, legalCache=[], gameOver=false, thinking=false, lastFrom=-1, lastTo=-1, moveLog=[];
+  var pendingBlunder=null, missedBlunder=null;
+  function aiColor(){ return herColor==='w'?'b':'w'; }
   function sqName(i){ return 'abcdefgh'[i%8] + (((i/8)|0)+1); }
-  function say(html){ statusEl.innerHTML=html; }
-  function batSay(text){ say('<b>Jiwa Batman:</b> ' + text); }
+  function say(t){ statusEl.textContent=t; }
+  var cstMood='', cstBubbleTimer=null;
+  function setCst(m, line){
+    var fig=document.getElementById('cstFig'), bub=document.getElementById('cstBubble');
+    if(!fig || !bub) return;
+    if(m && m!==cstMood){ cstMood=m; fig.className='cstfig m-'+m; }
+    if(line){ clearTimeout(cstBubbleTimer); bub.textContent=line; bub.classList.add('show'); }
+    else if(m==='idle' || m==='think'){
+      clearTimeout(cstBubbleTimer);
+      cstBubbleTimer=setTimeout(function(){ bub.classList.remove('show'); }, 5000);
+    }
+  }
   var LINES={
     start:{
       1:'Level 1. Aku gerak asal bunyi saja. Kalau di level ini kamu masih kalah, kita pura-pura ini tidak pernah terjadi.',
@@ -687,11 +808,14 @@ var ChessEngine=(function(){
       4:'Level 4. Aku serius sekarang. Jangan menangis kalau kalah.'
     },
     moved:['Sudah. Giliranmu.', 'Begitu saja dulu. Lanjut.', 'Kita lihat kamu bisa apa.', 'Langkah kecil. Jangan diremehkan.'],
-    capture:['Itu pionmu? Sekarang pionku.', 'Kuambil. Pelajaran soal bidak yang tidak dijaga.', 'Gratis itu jarang baik, tapi kuambil juga.'],
+    capture:['Itu bidakmu? Sekarang bidakku.', 'Kuambil. Pelajaran soal bidak yang tidak dijaga.', 'Gratis itu jarang baik, tapi kuambil juga.'],
     captured:['Hmm. Itu tadi memang sengaja. Mungkin.', 'Kau ambil bidakku. Dicatat.', 'Boleh. Boleh juga.'],
+    capturedBig:['Itu bidak besarku. ...Baik, aku meremehkanmu barusan.', 'Sakit. Tapi permainan belum selesai.'],
     checkToHer:'Skak. Tenang, rajamu masih bisa lari.',
     checkToMe:'Oh. Skak buatku. Boleh juga.',
-    promo:'Pionmu jadi ratu. Cepat sekali besarnya.',
+    promoHer:'Pionmu jadi ratu. Cepat sekali besarnya.',
+    promoHis:'Pionku naik pangkat. Hati-hati sekarang.',
+    tookBlunder:'Nah, itu dia. Dimakan juga akhirnya. Berarti kamu lihat.',
     herWin:'Skakmat. ...Baik. Tuan Putri belajar lebih cepat dari dugaan Gotham. Kita main lagi.',
     hisWin:'Skakmat. Pelan-pelan, dulu aku juga begitu. Yang penting kamu berani nyoba lagi.',
     stale:'Remis. Tidak ada langkah legal yang tersisa. Aneh, tapi adil.',
@@ -700,100 +824,139 @@ var ChessEngine=(function(){
   function pick(a){ return a[(Math.random()*a.length)|0]; }
   function notation(m){
     if(m.castle) return (m.to%8===6)? 'O-O' : 'O-O-O';
-    var s=LETTER[ChessEngine.typeOf(m.piece)];
-    if(ChessEngine.typeOf(m.piece)==='P' && m.cap) s+='abcdefgh'[m.from%8];
+    var s=LETTER[CE.typeOf(m.piece)];
+    if(CE.typeOf(m.piece)==='P' && m.cap) s+='abcdefgh'[m.from%8];
     if(m.cap) s+='x';
     s+=sqName(m.to);
-    if(m.promo) s+='='+ChessEngine.typeOf(m.promo);
+    if(m.promo) s+='='+CE.typeOf(m.promo);
     return s;
   }
   function render(){
     boardEl.innerHTML='';
     var targets={};
     legalCache.forEach(function(m){ targets[m.to]=m; });
-    for(var r=7;r>=0;r--){
-      for(var f=0;f<8;f++){
-        (function(i){
+    for(var row=0; row<8; row++){
+      for(var col=0; col<8; col++){
+        (function(i, rank, file, row, col){
           var btn=document.createElement('button');
           btn.type='button';
-          btn.className='sq ' + (((f+r)%2===0)?'dark':'light');
+          btn.className='sq ' + (((file+rank)%2===0)?'dark':'light');
           var p=G.b[i];
           if(i===selected) btn.classList.add('sel');
           if(i===lastFrom || i===lastTo) btn.classList.add('last');
           if(targets[i]) btn.classList.add(targets[i].cap||targets[i].ep? 'cap':'move');
           var html='';
-          if(f===0) html+='<span class="coord">'+(r+1)+'</span>';
-          if(r===0) html+='<span class="coord" style="left:auto;right:3px;top:auto;bottom:2px">'+'abcdefgh'[f]+'</span>';
-          if(p) html+='<span class="'+(p>='A'&&p<='Z'?'pc-w':'pc-b')+'">'+GLYPH[ChessEngine.typeOf(p)]+'</span>';
+          if(col===0) html+='<span class="coord">'+(rank+1)+'</span>';
+          if(row===7) html+='<span class="coord" style="left:auto;right:3px;top:auto;bottom:2px">'+'abcdefgh'[file]+'</span>';
+          if(p) html+='<span class="'+(p>='A'&&p<='Z'?'pc-w':'pc-b')+'">'+GLYPH[CE.typeOf(p)]+'</span>';
           btn.innerHTML=html;
           btn.addEventListener('click', function(){ onSq(i); });
           boardEl.appendChild(btn);
-        })(r*8+f);
+        })((viewSide==='w'? (7-row) : row)*8 + (viewSide==='w'? col : 7-col),
+           (viewSide==='w'? (7-row) : row), (viewSide==='w'? col : 7-col), row, col);
       }
     }
     movesEl.innerHTML=moveLog.map(function(t,i){ return (i%2===0? ((i/2+1)+'. ') : '') + t; }).join(' &nbsp; ');
   }
-  function endCheck(afterColor){
-    var moves=ChessEngine.legalMoves(G, G.turn);
+  function showWin(title, sub){
+    document.getElementById('gwinTitle').textContent=title;
+    document.getElementById('gwinSub').textContent=sub;
+    winEl.style.display='flex';
+  }
+  function endCheck(){
+    var moves=CE.legalMoves(G, G.turn);
     if(moves.length===0){
       gameOver=true;
-      if(ChessEngine.inCheck(G, G.turn)){
-        if(G.turn==='w') batSay(LINES.herWin.replace('Skakmat.','Skakmat buatku.'));
-        else batSay(LINES.hisWin);
-      } else batSay(LINES.stale);
+      if(CE.inCheck(G, G.turn)){
+        if(G.turn===herColor){ setCst('win', LINES.hisWin); showWin('BATMAN MENANG', 'Skakmat. Rajamu tidak punya jalan pulang. ' + LINES.hisWin); }
+        else { setCst('lose', LINES.herWin); showWin('KAMU MENANG', 'Skakmat. Kamu benar-benar mengalahkan Jiwa Batman. ' + LINES.herWin); }
+      } else { setCst('sad', LINES.stale); showWin('REMIS', LINES.stale); }
       return true;
     }
-    if(G.half>=100 || ChessEngine.insufficientMaterial(G)){ gameOver=true; batSay(LINES.draw); return true; }
+    if(G.half>=100 || CE.insufficientMaterial(G)){ gameOver=true; setCst('sad', LINES.draw); showWin('REMIS', LINES.draw); return true; }
     return false;
   }
   function onSq(i){
-    if(gameOver || thinking || !G || G.turn!=='w') return;
+    if(gameOver || thinking || !G || G.turn!==herColor) return;
     var p=G.b[i];
     if(selected>=0){
       var mv=null;
       for(var j=0;j<legalCache.length;j++) if(legalCache[j].to===i) mv=legalCache[j];
       if(mv){ doHerMove(mv); return; }
     }
-    if(p && p>='A' && p<='Z'){
+    var hers= herColor==='w'? (p && p>='A' && p<='Z') : (p && p>='a' && p<='z');
+    if(hers){
       selected=i;
-      legalCache=ChessEngine.legalMoves(G,'w').filter(function(m){ return m.from===i; });
+      legalCache=CE.legalMoves(G, herColor).filter(function(m){ return m.from===i; });
     } else { selected=-1; legalCache=[]; }
     render();
   }
   function doHerMove(m){
     selected=-1; legalCache=[];
-    var wasCheck=ChessEngine.inCheck(G,'b');
-    ChessEngine.make(G,m);
+    var tookBlunder=false;
+    if(pendingBlunder){
+      if(m.cap && m.to===pendingBlunder.to) tookBlunder=true;
+      else missedBlunder=pendingBlunder;
+      pendingBlunder=null;
+    }
+    var capVal= m.cap? CE.VAL[CE.typeOf(m.cap)] : 0;
+    CE.make(G,m);
     moveLog.push(notation(m));
     lastFrom=m.from; lastTo=m.to;
     render();
-    if(endCheck('w')) return;
-    if(m.promo) batSay(LINES.promo);
-    else if(ChessEngine.inCheck(G,'b')) batSay(LINES.checkToMe);
-    else if(m.cap && Math.random()<0.5) batSay(pick(LINES.captured));
+    if(endCheck()) return;
+    if(tookBlunder) setCst('shock', LINES.tookBlunder);
+    else if(m.promo) setCst('shock', LINES.promoHer);
+    else if(CE.inCheck(G, aiColor())) setCst('shock', LINES.checkToMe);
+    else if(m.cap && capVal>=300) setCst('shock', pick(LINES.capturedBig));
+    else if(m.cap && Math.random()<0.5) setCst('bete', pick(LINES.captured));
+    else setCst('think', null);
+    say('Jiwa Batman lagi mikir...');
     thinking=true;
     setTimeout(batMove, 650);
   }
   function batMove(){
     thinking=false;
-    if(gameOver || !G || G.turn!=='b') return;
-    var m=ChessEngine.chooseMove(G, level);
-    if(!m){ endCheck('b'); return; }
-    ChessEngine.make(G,m);
+    if(gameOver || !G || G.turn!==aiColor()) return;
+    var m=CE.chooseMove(G, level);
+    if(!m){ endCheck(); return; }
+    var capByHim=!!m.cap;
+    CE.make(G,m);
     moveLog.push(notation(m));
     lastFrom=m.from; lastTo=m.to;
     render();
-    if(endCheck('b')) return;
-    if(ChessEngine.inCheck(G,'w')) batSay(LINES.checkToHer);
-    else if(m.cap && Math.random()<0.55) batSay(pick(LINES.capture));
-    else if(Math.random()<0.35) batSay(pick(LINES.moved));
-    else say('Giliranmu, Tuan Putri.');
+    if(endCheck()) return;
+    var said=false;
+    if(CE.inCheck(G, herColor)){ setCst('taunt', LINES.checkToHer); said=true; }
+    else if(missedBlunder){
+      var bn=PNAMES[missedBlunder.type]||'Bidak';
+      var suffix= level===1? 'Padahal aku cuma level 1 loh.' : level===2? 'Aku lagi santai padahal.' : 'Kesempatan begitu jarang aku kasih.';
+      setCst('tease', bn+'ku tadi nongkrong gratis di '+sqName(missedBlunder.to)+'. Kenapa nggak dimakan? '+suffix);
+      said=true;
+    }
+    else if(m.promo){ setCst('taunt', LINES.promoHis); said=true; }
+    else if(capByHim && Math.random()<0.6){ setCst('taunt', pick(LINES.capture)); said=true; }
+    else if(Math.random()<0.35){ setCst('idle', pick(LINES.moved)); said=true; }
+    if(!said) setCst('idle', null);
+    missedBlunder=null;
+    say('Giliranmu, Tuan Putri.');
+    var bc=CE.bestCapture(G, herColor);
+    if(bc && bc.gain>=200) pendingBlunder={to:bc.to, type:bc.capType};
   }
   function newGame(){
-    G=ChessEngine.newGame();
+    G=CE.newGame();
     selected=-1; legalCache=[]; gameOver=false; thinking=false; lastFrom=-1; lastTo=-1; moveLog=[];
+    pendingBlunder=null; missedBlunder=null;
+    winEl.style.display='none';
     render();
-    batSay(LINES.start[level]);
+    setCst('idle', LINES.start[level]);
+    if(aiColor()==='w'){
+      say('Batman pegang Putih dan gerak duluan.');
+      thinking=true;
+      setTimeout(batMove, 800);
+    } else {
+      say('Kamu pegang Putih dan gerak duluan. Klik bidakmu, lalu klik kotak tujuannya.');
+    }
   }
   document.getElementById('lvlrow').addEventListener('click', function(e){
     var btn=e.target.closest('[data-lvl]'); if(!btn) return;
@@ -802,15 +965,31 @@ var ChessEngine=(function(){
     for(var i=0;i<all.length;i++) all[i].classList.toggle('on', all[i]===btn);
     newGame();
   });
-  document.getElementById('gnew').addEventListener('click', newGame);
-  document.getElementById('gundo').addEventListener('click', function(){
-    if(thinking || !G) return;
-    if(G.hist.length>=2){ ChessEngine.unmake(G); ChessEngine.unmake(G); moveLog.pop(); moveLog.pop(); }
-    else if(G.hist.length===1){ ChessEngine.unmake(G); moveLog.pop(); }
-    else return;
-    gameOver=false; selected=-1; legalCache=[]; lastFrom=-1; lastTo=-1;
+  document.getElementById('siderow').addEventListener('click', function(e){
+    var btn=e.target.closest('[data-side]'); if(!btn) return;
+    herColor=btn.getAttribute('data-side');
+    viewSide=herColor;
+    var all=document.querySelectorAll('#siderow .sidebtn');
+    for(var i=0;i<all.length;i++) all[i].classList.toggle('on', all[i]===btn);
+    newGame();
+  });
+  document.getElementById('gflip').addEventListener('click', function(){
+    viewSide= viewSide==='w'?'b':'w';
     render();
-    batSay('Mundur. Tidak ada yang ingat langkah itu pernah ada.');
+  });
+  document.getElementById('gnew').addEventListener('click', newGame);
+  document.getElementById('gwinAgain').addEventListener('click', newGame);
+  document.getElementById('gwinLook').addEventListener('click', function(){ winEl.style.display='none'; });
+  document.getElementById('gundo').addEventListener('click', function(){
+    if(thinking || !G || G.hist.length===0) return;
+    var n=0;
+    while(G.hist.length>0 && n<2){ CE.unmake(G); moveLog.pop(); n++; if(G.turn===herColor) break; }
+    gameOver=false; selected=-1; legalCache=[]; lastFrom=-1; lastTo=-1;
+    pendingBlunder=null; missedBlunder=null;
+    winEl.style.display='none';
+    render();
+    setCst('idle', 'Mundur. Tidak ada yang ingat langkah itu pernah ada.');
+    say('Giliranmu lagi.');
   });
   newGame();
 })();
