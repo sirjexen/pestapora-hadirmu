@@ -91,7 +91,7 @@
 </footer>
 
 <script src="guard.js?v=3"></script>
-<script src="site.js?v=10"></script>
+<script src="site.js?v=11"></script>
 <script>
 (function(){
   var nav=document.getElementById('pagenav');
@@ -125,7 +125,7 @@
   var speed=380;
   var mel={x:110, y:GROUND, vy:0, duck:false, run:0, onGround:true};
   var obs=[], pets=[], clouds=[], bushes=[], parts=[];
-  var spawnIn=600, dustIn=0, rescueT=0;
+  var spawnIn=600, dustIn=0, sparkIn=0, rescueT=0;
 
   for(var i=0;i<6;i++) clouds.push({x:Math.random()*W, y:18+Math.random()*60, s:.6+Math.random()*.8});
   for(var j=0;j<8;j++) bushes.push({x:Math.random()*W, s:.7+Math.random()*.7});
@@ -140,93 +140,200 @@
 
   /* ---------- gambar Melia (vektor, dianimasikan per frame) ---------- */
   function drawMelia(){
+    /* Melia versi Tuan Putri: gaun berlapis bergelombang, rambut mengalir,
+       kaki dan lengan dua segmen dengan lutut/siku, tiara kecil, pita pink tetap ada */
     var duck=mel.duck && mel.onGround;
-    var hipY=mel.y-(duck?26:40);
-    var headY=hipY-(duck?30:44);
     var cx=mel.x;
-    var legSwing=mel.onGround?Math.sin(mel.run)*13:0;
-    var armSwing=mel.onGround?Math.sin(mel.run)*-9:0;
-    var hairSway=mel.onGround?Math.sin(mel.run*0.5)*2:4;
+    var ph=mel.run;                                   /* fase lari */
+    var bob=(mel.onGround && !duck)? Math.abs(Math.sin(ph))*2.4 : 0;
+    var hipY=mel.y-(duck?30:44)+ (mel.onGround? -bob : 0);
+    var waistY=hipY-(duck?16:24);
+    var headY=waistY-(duck?17:21);
+    var sway=Math.sin(t*2.6)*1.6 + (mel.onGround? Math.sin(ph*0.5)*1.4 : 3.2);
     ctx.save();
     if(t<invUntil && Math.floor(t*10)%2===0) ctx.globalAlpha=0.35; /* kedip kebal habis ditolong Batman */
     ctx.lineCap='round';
+
+    /* ---- rambut panjang mengalir ke belakang ---- */
     ctx.fillStyle='#4a2f28';
-    rr(cx-13+hairSway*0.4, headY-12, 24, (hipY-headY)+22, 11); ctx.fill();
-    ctx.strokeStyle='#e8a183'; ctx.lineWidth=6;
-    if(!mel.onGround){
-      ctx.beginPath(); ctx.moveTo(cx-2,hipY); ctx.lineTo(cx-10,hipY+16); ctx.lineTo(cx-4,hipY+26); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx+3,hipY); ctx.lineTo(cx+13,hipY+13); ctx.lineTo(cx+19,hipY+20); ctx.stroke();
-    } else if(duck){
-      ctx.beginPath(); ctx.moveTo(cx-2,hipY); ctx.lineTo(cx-8+legSwing*0.5,mel.y); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx+3,hipY); ctx.lineTo(cx+9-legSwing*0.5,mel.y); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.moveTo(cx-2,hipY); ctx.lineTo(cx-4+legSwing,hipY+22); ctx.lineTo(cx-4+legSwing*1.5,mel.y); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx+3,hipY); ctx.lineTo(cx+5-legSwing,hipY+22); ctx.lineTo(cx+5-legSwing*1.5,mel.y); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx-11, headY-9);
+    ctx.bezierCurveTo(cx-24, headY+2, cx-21+sway, waistY+4, cx-15+sway*1.7, hipY+13+Math.sin(t*3.1)*2);
+    ctx.bezierCurveTo(cx-9+sway, hipY+6, cx-7, hipY-2, cx-8, waistY-6);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(122,79,58,.85)'; ctx.lineWidth=2.2;
+    ctx.beginPath();
+    ctx.moveTo(cx-13, headY-2);
+    ctx.bezierCurveTo(cx-19, waistY, cx-14+sway*1.4, hipY+4, cx-12+sway*1.6, hipY+11);
+    ctx.stroke();
+
+    /* ---- kaki dua segmen (paha-lutut-betis-kaki) ---- */
+    function leg(hipX, phase, back){
+      var sw=mel.onGround? Math.sin(phase) : 0;
+      var kneeX, kneeY, footX, footY;
+      if(!mel.onGround){
+        if(back){ kneeX=hipX-11; kneeY=hipY+13; footX=hipX-5; footY=hipY+24; }
+        else    { kneeX=hipX+13; kneeY=hipY+11; footX=hipX+19; footY=hipY+19; }
+      } else if(duck){
+        kneeX=hipX+sw*5+3; kneeY=hipY+11; footX=hipX+sw*8; footY=mel.y;
+      } else {
+        kneeX=hipX+sw*10+2; kneeY=hipY+13+Math.max(0,-Math.cos(phase))*3.5;
+        footX=hipX+sw*17; footY=mel.y-Math.max(0,Math.cos(phase))*6.5 + bob;
+      }
+      ctx.strokeStyle='#eeb192'; ctx.lineWidth=5.6;
+      ctx.beginPath(); ctx.moveTo(hipX,hipY); ctx.lineTo(kneeX,kneeY); ctx.lineTo(footX,footY); ctx.stroke();
+      ctx.fillStyle='#c94f7c';
+      ctx.beginPath(); ctx.ellipse(footX+1.5, footY-1.4, 5.6, 3.1, 0, 0, 7); ctx.fill();
+      return {footX:footX, footY:footY};
     }
-    ctx.fillStyle='#d9577f';
-    ctx.beginPath(); ctx.ellipse(cx-4+(mel.onGround&&!duck?legSwing*1.5:-6), mel.y-2, 6, 3.4, 0, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(cx+5+(mel.onGround&&!duck?-legSwing*1.5:17), mel.onGround?mel.y-2:hipY+20, 6, 3.4, 0, 0, 7); ctx.fill();
+    leg(cx-3, ph+Math.PI, true);
+    leg(cx+3, ph, false);
+
+    /* ---- gaun princess berlapis, ujungnya bergelombang ---- */
+    var hemY=hipY+(duck?9:15);
+    var hemW=duck?19:24;
+    var w1=Math.sin(ph*2)*2.2, w2=Math.sin(ph*2+2.1)*2.6, w3=Math.sin(ph*2+4.2)*2.2;
+    if(!mel.onGround){ w1-=2; w2+=3; w3-=2; }
+    /* lapisan luar */
     ctx.fillStyle='#e77ca2';
     ctx.beginPath();
-    ctx.moveTo(cx-8, headY+12); ctx.lineTo(cx+9, headY+12);
-    ctx.lineTo(cx+(duck?16:13)+Math.sin(mel.run)*1.5, hipY+6);
-    ctx.lineTo(cx-(duck?16:13), hipY+6);
+    ctx.moveTo(cx-8, waistY);
+    ctx.lineTo(cx+9, waistY);
+    ctx.bezierCurveTo(cx+hemW, waistY+12, cx+hemW-3, hemY-3, cx+hemW-6, hemY+w2);
+    ctx.quadraticCurveTo(cx+hemW*0.45, hemY+4.5+w3, cx, hemY+w1);
+    ctx.quadraticCurveTo(cx-hemW*0.45, hemY+4.5+w2, cx-hemW+6, hemY+w3);
+    ctx.bezierCurveTo(cx-hemW+3, hemY-3, cx-hemW, waistY+12, cx-8, waistY);
     ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#d9577f'; ctx.fillRect(cx-8, headY+11, 17, 4);
-    ctx.strokeStyle='#f2b08e'; ctx.lineWidth=5.5;
-    if(duck){
-      ctx.beginPath(); ctx.moveTo(cx+4,headY+16); ctx.lineTo(cx+16,headY+26); ctx.stroke();
-    } else if(!mel.onGround){
-      ctx.beginPath(); ctx.moveTo(cx+4,headY+16); ctx.lineTo(cx+16,headY+6); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx-4,headY+16); ctx.lineTo(cx-14,headY+24); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.moveTo(cx+4,headY+16); ctx.lineTo(cx+8+armSwing,headY+30); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx-4,headY+16); ctx.lineTo(cx-8-armSwing,headY+30); ctx.stroke();
-    }
-    ctx.fillStyle='#ffdcc4';
-    ctx.beginPath(); ctx.arc(cx, headY, 12.5, 0, 7); ctx.fill();
-    ctx.fillStyle='#4a2f28';
-    ctx.beginPath(); ctx.arc(cx, headY-2.5, 12.5, Math.PI*1.02, Math.PI*2.05); ctx.fill();
-    rr(cx-12.5, headY-6, 25, 6, 3); ctx.fill();
+    /* lapisan dalam lebih terang */
+    ctx.fillStyle='#f6b8d0';
+    ctx.beginPath();
+    ctx.moveTo(cx-3.5, waistY+3);
+    ctx.lineTo(cx+4.5, waistY+3);
+    ctx.quadraticCurveTo(cx+9, hemY-2, cx+5, hemY+w2*0.7);
+    ctx.quadraticCurveTo(cx, hemY+3+w1*0.7, cx-5, hemY+w3*0.7);
+    ctx.quadraticCurveTo(cx-9, hemY-2, cx-3.5, waistY+3);
+    ctx.closePath(); ctx.fill();
+    /* pinggang emas + atasan */
     ctx.fillStyle='#d9577f';
-    ctx.beginPath(); ctx.moveTo(cx+7,headY-13); ctx.lineTo(cx+17,headY-19); ctx.lineTo(cx+16,headY-8); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(cx+7,headY-13); ctx.lineTo(cx-1,headY-20); ctx.lineTo(cx+1,headY-8); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx+7.5, headY-13, 3.2, 0, 7); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx-8, waistY); ctx.lineTo(cx+9, waistY); ctx.lineTo(cx+7.5, waistY-13); ctx.lineTo(cx-6.5, waistY-13);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#ffd66e'; ctx.fillRect(cx-8, waistY-2.4, 17, 2.6);
+    ctx.beginPath(); ctx.arc(cx+0.5, waistY-1.2, 2.1, 0, 7); ctx.fillStyle='#fff'; ctx.fill();
+
+    /* ---- lengan dua segmen, ayun anggun berlawanan kaki ---- */
+    function arm(shX, phase, front){
+      var sw=mel.onGround? Math.sin(phase) : 0;
+      var elX, elY, haX, haY;
+      if(duck){ elX=shX+9; elY=waistY+2; haX=shX+17; haY=waistY+9; }
+      else if(!mel.onGround){
+        if(front){ elX=shX+10; elY=waistY-8; haX=shX+18; haY=waistY-13; }
+        else { elX=shX-9; elY=waistY+1; haX=shX-15; haY=waistY+8; }
+      } else {
+        elX=shX+sw*4; elY=waistY+7; haX=shX+sw*9; haY=waistY+15;
+      }
+      ctx.strokeStyle='#f2b08e'; ctx.lineWidth=5;
+      ctx.beginPath(); ctx.moveTo(shX, waistY-9); ctx.lineTo(elX,elY); ctx.lineTo(haX,haY); ctx.stroke();
+      ctx.fillStyle='#ffdcc4';
+      ctx.beginPath(); ctx.arc(haX,haY,2.6,0,7); ctx.fill();
+    }
+    arm(cx-5, ph, false);
+    arm(cx+5, ph+Math.PI, true);
+
+    /* ---- kepala ---- */
+    ctx.fillStyle='#ffdcc4';
+    ctx.beginPath(); ctx.arc(cx, headY, 12.8, 0, 7); ctx.fill();
+    /* rambut atas + poni melengkung + kunci rambut samping */
+    ctx.fillStyle='#4a2f28';
+    ctx.beginPath(); ctx.arc(cx, headY-2.2, 12.8, Math.PI*1.0, Math.PI*2.06); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx-12.6, headY-4);
+    ctx.quadraticCurveTo(cx, headY+2.6, cx+12.6, headY-4);
+    ctx.quadraticCurveTo(cx, headY-9.5, cx-12.6, headY-4);
+    ctx.closePath(); ctx.fill();
+    rr(cx-14.5, headY-3, 5.5, 15, 2.6); ctx.fill();
+    /* tiara emas kecil */
+    ctx.fillStyle='#f6c453';
+    ctx.beginPath();
+    ctx.moveTo(cx-6.5, headY-11.5); ctx.lineTo(cx-4.2, headY-16.5); ctx.lineTo(cx-1.6, headY-12.4);
+    ctx.lineTo(cx+0.8, headY-17.5); ctx.lineTo(cx+3.2, headY-12.4); ctx.lineTo(cx+5.6, headY-16); ctx.lineTo(cx+7.2, headY-11.5);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#d9577f';
+    ctx.beginPath(); ctx.arc(cx+0.8, headY-13.4, 1.7, 0, 7); ctx.fill();
+    /* pita pink khas Melia, di samping tiara */
+    ctx.beginPath(); ctx.moveTo(cx+8,headY-10); ctx.lineTo(cx+17.5,headY-15.5); ctx.lineTo(cx+16,headY-5.5); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx+8,headY-10); ctx.lineTo(cx+2,headY-16.5); ctx.lineTo(cx+3.4,headY-6); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx+8.4, headY-10, 3, 0, 7); ctx.fill();
+    /* wajah: mata berbulu mata, senyum, pipi merona */
     ctx.fillStyle='#46222f';
-    ctx.beginPath(); ctx.arc(cx+5.5, headY+1, 1.5, 0, 7); ctx.fill();
-    ctx.strokeStyle='#46222f'; ctx.lineWidth=1.3;
-    ctx.beginPath(); ctx.arc(cx+6.5, headY+4.5, 3.4, 0.15*Math.PI, 0.75*Math.PI); ctx.stroke();
-    ctx.fillStyle='rgba(231,124,162,.55)';
-    ctx.beginPath(); ctx.ellipse(cx+10.5, headY+5.5, 3, 1.8, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx+5.6, headY+1.2, 1.6, 0, 7); ctx.fill();
+    ctx.strokeStyle='#46222f'; ctx.lineWidth=1.1;
+    ctx.beginPath(); ctx.moveTo(cx+7, headY-0.6); ctx.lineTo(cx+8.8, headY-1.8); ctx.stroke();
+    ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.arc(cx+6.4, headY+4.6, 3.6, 0.15*Math.PI, 0.75*Math.PI); ctx.stroke();
+    ctx.fillStyle='rgba(231,124,162,.6)';
+    ctx.beginPath(); ctx.ellipse(cx+10.4, headY+5.4, 3.2, 1.9, 0, 0, 7); ctx.fill();
     ctx.restore();
   }
 
   /* ---------- gambar Batman (buat adegan penyelamatan) ---------- */
   function drawBatman(x,y,flap){
+    /* Batman digambar BESAR (bentang jubah +-150px) biar jelas kelihatan:
+       jubah bergerigi berkibar, emblem dada, mata menyala, sabuk kuning */
     ctx.save();
     ctx.translate(x,y);
-    /* jubah mengalir ke belakang (kanan, karena dia terbang ke kiri) */
-    ctx.fillStyle='#17121f';
+    /* jubah raksasa bergerigi, mengalir ke belakang (kanan) */
+    ctx.fillStyle='#14101d';
     ctx.beginPath();
-    ctx.moveTo(2,-6);
-    ctx.bezierCurveTo(30+flap,-16, 52+flap*1.6,-4, 60+flap, 12);
-    ctx.bezierCurveTo(44, 8, 40, 20, 26, 14);
-    ctx.bezierCurveTo(30, 24, 16, 22, 8, 12);
+    ctx.moveTo(-2,-14);
+    ctx.bezierCurveTo(38+flap,-30, 74+flap*1.7,-18, 92+flap, 6);
+    ctx.bezierCurveTo(78, 4, 76, 16, 64, 12);
+    ctx.bezierCurveTo(66, 26, 52, 28, 44, 16);
+    ctx.bezierCurveTo(44, 30, 28, 30, 22, 16);
+    ctx.bezierCurveTo(14, 26, 2, 20, 0, 6);
     ctx.closePath(); ctx.fill();
-    /* badan */
+    ctx.strokeStyle='rgba(255,214,110,.28)'; ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(-2,-14);
+    ctx.bezierCurveTo(38+flap,-30, 74+flap*1.7,-18, 92+flap, 6);
+    ctx.stroke();
+    /* kaki menjuntai ke belakang dengan sepatu runcing */
+    ctx.strokeStyle='#1d1628'; ctx.lineWidth=9; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(16,10); ctx.lineTo(38,20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(10,14); ctx.lineTo(30,28); ctx.stroke();
+    /* badan berotot */
+    ctx.fillStyle='#2b2140';
+    ctx.beginPath(); ctx.ellipse(0,2,24,15,-0.22,0,7); ctx.fill();
+    /* emblem dada kuning + kelelawar */
+    ctx.fillStyle='#ffd66e';
+    ctx.beginPath(); ctx.ellipse(-6,-3,10.5,6.4,-0.22,0,7); ctx.fill();
     ctx.fillStyle='#241a30';
-    ctx.beginPath(); ctx.ellipse(0,4,15,10.5,-0.25,0,7); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-13,-3); ctx.quadraticCurveTo(-9,-7.5,-6,-4.6); ctx.quadraticCurveTo(-3,-7.5,1,-3);
+    ctx.quadraticCurveTo(-2,-1.6,-4,-0.2); ctx.quadraticCurveTo(-6,-1.6,-8,-0.2); ctx.quadraticCurveTo(-10,-1.6,-13,-3);
+    ctx.fill();
     /* sabuk kuning */
     ctx.fillStyle='#ffd66e';
-    ctx.beginPath(); ctx.ellipse(-3,10,6.5,2.6,-0.25,0,7); ctx.fill();
-    /* kepala + telinga */
-    ctx.fillStyle='#17121f';
-    ctx.beginPath(); ctx.arc(-13,-6,8.5,0,7); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-19,-12); ctx.lineTo(-17.5,-21); ctx.lineTo(-13.5,-13.5); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-10,-13.5); ctx.lineTo(-7,-21.5); ctx.lineTo(-4.5,-12); ctx.closePath(); ctx.fill();
-    /* mata putih menyipit */
-    ctx.strokeStyle='#fff'; ctx.lineWidth=1.8;
-    ctx.beginPath(); ctx.moveTo(-19,-6); ctx.lineTo(-13.5,-5); ctx.stroke();
+    ctx.fillRect(-2,11.5,17,4.6);
+    ctx.fillStyle='#c79a26'; ctx.fillRect(4.5,11.5,4.6,4.6);
+    /* lengan terulur ke depan-bawah, seperti menjangkau */
+    ctx.strokeStyle='#241a30'; ctx.lineWidth=8.5;
+    ctx.beginPath(); ctx.moveTo(-12,4); ctx.lineTo(-28,14); ctx.lineTo(-38,10); ctx.stroke();
+    /* kepala bertudung + telinga panjang */
+    ctx.fillStyle='#14101d';
+    ctx.beginPath(); ctx.arc(-24,-10,13.5,0,7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-34,-19); ctx.lineTo(-31.5,-33); ctx.lineTo(-25,-21); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-19,-21.5); ctx.lineTo(-14.5,-34); ctx.lineTo(-10.5,-19.5); ctx.closePath(); ctx.fill();
+    /* rahang */
+    ctx.fillStyle='#e8a183';
+    ctx.beginPath(); ctx.moveTo(-35,-3); ctx.quadraticCurveTo(-27,2.5,-19,-2.5); ctx.quadraticCurveTo(-27,-0.5,-35,-3); ctx.fill();
+    /* mata menyala */
+    ctx.save();
+    ctx.shadowColor='#bfe3ff'; ctx.shadowBlur=9;
+    ctx.strokeStyle='#eaf7ff'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(-33.5,-10.5); ctx.lineTo(-25,-9); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-21,-9.4); ctx.lineTo(-14.5,-10.6); ctx.stroke();
+    ctx.restore();
     ctx.restore();
   }
   function drawBatSignal(alpha){
@@ -306,6 +413,7 @@
       p.life+=dt;
       if(p.type==='dust'){ p.x-=speed*0.35*dt; p.y-=12*dt; }
       if(p.type==='burst'){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=300*dt; p.rot+=dt*4; }
+      if(p.type==='spark'){ p.x-=speed*0.55*dt; p.y+=14*dt; p.rot+=dt*3; }
       if(p.type==='text'){ p.y-=34*dt; }
     });
     parts=parts.filter(function(p){ return p.life<p.max; });
@@ -320,6 +428,14 @@
         ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.globalAlpha=a;
         ctx.fillStyle='#f28bb4';
         ctx.beginPath(); ctx.ellipse(0,0,7,4.4,0,0,7); ctx.fill();
+        ctx.restore();
+      } else if(p.type==='spark'){
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.globalAlpha=a*0.95;
+        ctx.fillStyle=p.color;
+        ctx.beginPath();
+        ctx.moveTo(0,-6); ctx.quadraticCurveTo(1.4,-1.4, 6,0); ctx.quadraticCurveTo(1.4,1.4, 0,6);
+        ctx.quadraticCurveTo(-1.4,1.4, -6,0); ctx.quadraticCurveTo(-1.4,-1.4, 0,-6);
+        ctx.fill();
         ctx.restore();
       } else if(p.type==='text'){
         ctx.save(); ctx.globalAlpha=a;
@@ -347,6 +463,29 @@
     bushes.forEach(function(b){
       ctx.beginPath(); ctx.arc(b.x, GROUND-2, 16*b.s, Math.PI, 0); ctx.fill();
     });
+    /* cameo: Batman mengawasi dari atap tumpukan buku raksasa di kanan */
+    (function(){
+      var bx0=W-118, by0=GROUND-64;
+      ctx.fillStyle='#8a5a74';
+      rr(bx0, by0+18, 96, 46, 3); ctx.fill();
+      ctx.fillStyle='#a86a88';
+      rr(bx0+8, by0+8, 82, 12, 3); ctx.fill();
+      ctx.fillStyle='#ffd0e2';
+      ctx.fillRect(bx0+14, by0+30, 10, 8); ctx.fillRect(bx0+34, by0+30, 10, 8); ctx.fillRect(bx0+56, by0+30, 10, 8);
+      /* siluet duduk di tepi atap, jubah menjuntai */
+      ctx.fillStyle='#241a30';
+      ctx.beginPath();
+      ctx.moveTo(bx0+30, by0+9);
+      ctx.quadraticCurveTo(bx0+28, by0+26, bx0+34, by0+30);
+      ctx.lineTo(bx0+44, by0+30);
+      ctx.quadraticCurveTo(bx0+48, by0+18, bx0+46, by0+9);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx0+38, by0+3, 7.5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(bx0+32.5,by0-2); ctx.lineTo(bx0+34,by0-9.5); ctx.lineTo(bx0+37,by0-3); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(bx0+39.5,by0-3); ctx.lineTo(bx0+42.5,by0-9.5); ctx.lineTo(bx0+44,by0-1.5); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='#eaf7ff'; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.moveTo(bx0+34.5,by0+3); ctx.lineTo(bx0+41.5,by0+3); ctx.stroke();
+    })();
     ctx.strokeStyle='#d9577f'; ctx.lineWidth=2.5;
     ctx.beginPath(); ctx.moveTo(0,GROUND+8); ctx.lineTo(W,GROUND+8); ctx.stroke();
     ctx.strokeStyle='rgba(165,61,100,.4)'; ctx.lineWidth=3;
@@ -389,6 +528,13 @@
     if(mel.onGround){
       dustIn-=dt;
       if(dustIn<=0){ dustIn=0.09; parts.push({type:'dust', x:mel.x-12, y:GROUND+5, r:2+Math.random()*2, life:0, max:.45}); }
+    }
+    /* jejak sparkle princess di belakang Melia */
+    sparkIn-=dt;
+    if(sparkIn<=0){
+      sparkIn=0.13;
+      parts.push({type:'spark', x:mel.x-16-Math.random()*8, y:mel.y-52+Math.random()*34,
+        rot:Math.random()*3, color:Math.random()<0.5?'#f6c453':'#f28bb4', life:0, max:.7});
     }
 
     clouds.forEach(function(c){ c.x-=speed*0.12*dt; if(c.x<-40){ c.x=W+40; c.y=18+Math.random()*60; } });
@@ -494,33 +640,60 @@
     if(state!=='over' || rescuesLeft<=0) return;
     rescuesLeft--; rescuesEl.textContent=rescuesLeft;
     endOverlay.classList.add('gone');
-    state='rescue'; rescueT=0;
+    state='rescue'; rescueT=0; rescueCleared=false;
     lastTs=performance.now();
     requestAnimationFrame(rescueLoop);
   }
+  var rescueCleared=false;
   function rescueLoop(ts){
     if(state!=='rescue') return;
     var dt=Math.min(0.033,(ts-lastTs)/1000||0.016);
     lastTs=ts;
     rescueT+=dt; t+=dt;
-    var p=rescueT/1.5; /* total adegan 1,5 detik */
-    var bx=W+70 - p*(W+180);
-    var by=60 + Math.sin(Math.min(1,p)*Math.PI)*(mel.y-130);
-    if(rescueT>0.72 && obs.length){
+    var DUR=2.4, p=Math.min(1, rescueT/DUR);
+    var hoverX=mel.x+168, hoverY=mel.y-138;
+    var bx, by;
+    if(p<0.32){           /* masuk: meluncur turun dari kanan atas, melambat */
+      var q=p/0.32, e=1-Math.pow(1-q,3);
+      bx=(W+120)+(hoverX-(W+120))*e;
+      by=(-50)+(hoverY+50)*e;
+    } else if(p<0.66){    /* melayang di samping Melia, jubah berkibar besar */
+      bx=hoverX+Math.sin(t*2.2)*5;
+      by=hoverY+Math.sin(t*3.1)*6;
+    } else {              /* pergi: naik dan keluar ke kiri atas */
+      var q2=(p-0.66)/0.34, e2=q2*q2;
+      bx=hoverX+(-160-hoverX)*e2;
+      by=hoverY+(-70-hoverY)*e2;
+    }
+    if(p>=0.4 && !rescueCleared){
+      rescueCleared=true;
       obs.forEach(function(o){
-        for(var k=0;k<6;k++) parts.push({type:'burst', x:o.x+o.w/2, y:(o.type==='books'?GROUND-o.h/2:o.y+12),
-          vx:(Math.random()*2-1)*130, vy:-60-Math.random()*130, rot:Math.random()*3, life:0, max:.8});
+        for(var k=0;k<7;k++) parts.push({type:'burst', x:o.x+o.w/2, y:(o.type==='books'?GROUND-o.h/2:o.y+12),
+          vx:(Math.random()*2-1)*150, vy:-70-Math.random()*140, rot:Math.random()*3, life:0, max:.85});
       });
       obs=[];
-      floater(mel.x+30, mel.y-120, 'Batman datang!', '#46222f');
+      floater(mel.x+44, mel.y-132, 'Batman datang!', '#ffd66e');
+      milestoneT=t; /* sinyal kelelawar ikut menyala */
     }
     updateParts(dt);
     drawWorld();
     pets.forEach(drawPetal);
     drawMelia();
     drawParts();
-    drawBatman(bx, by, Math.sin(t*22)*5);
-    if(rescueT>=1.5){
+    /* panggung gelap + sorot lampu, biar Batman-nya yang paling kelihatan */
+    ctx.fillStyle='rgba(24,14,34,.34)';
+    ctx.fillRect(0,0,W,H);
+    var grad=ctx.createRadialGradient(bx,by,10,bx,by,150);
+    grad.addColorStop(0,'rgba(255,240,190,.34)');
+    grad.addColorStop(1,'rgba(255,240,190,0)');
+    ctx.fillStyle=grad;
+    ctx.beginPath(); ctx.arc(bx,by,150,0,7); ctx.fill();
+    ctx.fillStyle='rgba(255,232,154,.13)';
+    ctx.beginPath();
+    ctx.moveTo(806,26); ctx.lineTo(852,26); ctx.lineTo(bx+16,by+8); ctx.lineTo(bx-44,by+8);
+    ctx.closePath(); ctx.fill();
+    drawBatman(bx, by, Math.sin(t*(p<0.66?15:24))*7);
+    if(rescueT>=DUR){
       state='play';
       invUntil=t+2.5;       /* kebal sebentar habis ditolong */
       spawnIn=620;          /* kasih napas sebelum rintangan berikutnya */
