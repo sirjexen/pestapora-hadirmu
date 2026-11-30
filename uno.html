@@ -42,6 +42,38 @@
   .roomtools button, .ctlbtn{border:2px solid #e77ca2; background:#fff; color:#a53d64; cursor:pointer; border-radius:999px;
     height:42px; padding:0 18px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px}
   .roomtools button:hover, .ctlbtn:hover{background:#ffe3ee}
+  /* ===== panggung Batman berekspresi ===== */
+  .batstage{display:flex; gap:14px; align-items:flex-end; justify-content:center; margin:18px auto 2px; max-width:540px}
+  .batstage.gone{display:none}
+  .stfig{width:168px; flex:0 0 auto; transform-origin:50% 92%}
+  .stsvg{width:100%; height:auto; display:block; overflow:visible}
+  .stside{max-width:270px; padding-bottom:16px}
+  .stname{font-weight:700; color:#241a35; font-size:15px}
+  .stbubble{margin-top:8px; background:#fff; border:2px solid #241a35; color:#3a2b33; border-radius:14px; padding:8px 12px; font-size:14.5px; line-height:1.45; opacity:0; transform:translateY(4px); transition:opacity .3s, transform .3s}
+  .stbubble.show{opacity:1; transform:none}
+  .stfig .eye, .stfig .mo{display:none}
+  .stfig.m-idle .eye-norm, .stfig.m-idle .mo-flat{display:block}
+  .stfig.m-taunt .eye-smug, .stfig.m-taunt .mo-grin{display:block}
+  .stfig.m-sad .eye-sad, .stfig.m-sad .mo-sad{display:block}
+  .stfig.m-lose .eye-sad, .stfig.m-lose .mo-sad{display:block}
+  .stfig.m-shock .eye-shock, .stfig.m-shock .mo-open{display:block}
+  .stfig.m-win .eye-happy, .stfig.m-win .mo-smile{display:block}
+  .stfig.m-idle{animation:stBreathe 3.2s ease-in-out infinite}
+  .stfig.m-taunt{animation:stTaunt 1.1s ease-in-out infinite}
+  .stfig.m-sad{animation:stSad 3.6s ease-in-out infinite}
+  .stfig.m-lose{animation:stSad 4.4s ease-in-out infinite}
+  .stfig.m-shock{animation:stShake .45s linear 2}
+  .stfig.m-win{animation:stHop 1s ease-in-out infinite}
+  .stfig .stcards{transition:transform .45s ease; transform-origin:165px 140px}
+  .stfig.m-taunt .stcards, .stfig.m-win .stcards{transform:translateY(-16px) rotate(-5deg)}
+  .stfig .sthead{transition:transform .45s ease; transform-origin:110px 60px}
+  .stfig.m-sad .sthead{transform:translateY(3px)}
+  .stfig.m-lose .sthead{transform:translateY(7px) rotate(-2deg)}
+  @keyframes stBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes stTaunt{0%,100%{transform:scale(1.05) rotate(-1.2deg)}50%{transform:scale(1.09) rotate(1.2deg) translateY(-2px)}}
+  @keyframes stSad{0%,100%{transform:translateY(3px) rotate(-1.6deg)}50%{transform:translateY(5px) rotate(-.6deg)}}
+  @keyframes stShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  @keyframes stHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}}
   .ctlbtn.main{background:linear-gradient(135deg,#f2a7c3,#d9577f); color:#fff; border:none}
   .ctlbtn:disabled{opacity:.45; cursor:default}
 
@@ -232,6 +264,40 @@
       <b>+2</b> bikin lawan ambil 2 kartu dan kehilangan giliran. <b>Wild</b> boleh ditaruh di atas apa pun dan kamu yang memilih warna berikutnya.
       <b>Wild +4</b> sama, plus lawan ambil 4 kartu. Kartu + bisa <b>ditumpuk</b>: kalau kamu kena +2 atau +4, kamu boleh membalas dengan kartu + lain, hukumannya pindah ke lawan dan jumlahnya bertambah, bisa sampai +10, +14, dan seterusnya, sampai ada yang menyerah dan mengambil semuanya. Yang kartunya habis duluan menang ronde ini, dan nilainya adalah jumlah nilai kartu sisa di tangan lawan
       (angka = nilainya, kartu aksi = 20, wild = 50). Sisa satu kartu? Teriak UNO, di sini teriaknya otomatis, kayak biasa.
+    </div>
+
+    <div class="batstage gone" id="batStage">
+      <div class="stfig m-idle" id="stFig">
+        <svg viewBox="0 0 220 160" class="stsvg" aria-hidden="true">
+          <path d="M30 158 Q22 70 62 40 L158 40 Q198 70 190 158 L168 146 L150 158 L132 147 L110 158 L88 147 L70 158 L52 146 Z" fill="#171221"/>
+          <g class="stcards">
+            <g transform="rotate(-14 150 118)"><rect x="136" y="96" width="30" height="44" rx="5" fill="#241a35" stroke="#ffd66e" stroke-width="2"/></g>
+            <g transform="rotate(0 158 118)"><rect x="150" y="94" width="30" height="44" rx="5" fill="#1d1529" stroke="#ffd66e" stroke-width="2"/></g>
+            <g transform="rotate(14 166 118)"><rect x="164" y="96" width="30" height="44" rx="5" fill="#241a35" stroke="#ffd66e" stroke-width="2"/></g>
+            <ellipse cx="165" cy="140" rx="16" ry="6" fill="#eda87e"/>
+          </g>
+          <g class="sthead">
+            <path d="M74 14 L86 44 Q96 37 110 37 Q124 37 134 44 L146 14 L150 52 Q150 84 132 98 L88 98 Q70 84 70 52 Z" fill="#241a35"/>
+            <g class="eye eye-norm"><path d="M84 58 L104 63 L102 68 L86 64 Z" fill="#f4fbff"/><path d="M136 58 L116 63 L118 68 L134 64 Z" fill="#f4fbff"/></g>
+            <g class="eye eye-smug"><path d="M84 61 L104 63 L104 66 L84 65 Z" fill="#f4fbff"/><path d="M136 61 L116 63 L116 66 L136 65 Z" fill="#f4fbff"/><path d="M84 59 L104 60" stroke="#0c0815" stroke-width="3" stroke-linecap="round"/><path d="M136 59 L116 60" stroke="#0c0815" stroke-width="3" stroke-linecap="round"/></g>
+            <g class="eye eye-sad"><path d="M84 63 L104 58 L103 63 L85 67 Z" fill="#f4fbff"/><path d="M136 63 L116 58 L117 63 L135 67 Z" fill="#f4fbff"/></g>
+            <g class="eye eye-happy"><path d="M84 63 Q94 55 104 63" stroke="#f4fbff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M116 63 Q126 55 136 63" stroke="#f4fbff" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+            <g class="eye eye-shock"><circle cx="94" cy="61" r="5.5" fill="#f4fbff"/><circle cx="126" cy="61" r="5.5" fill="#f4fbff"/></g>
+            <path d="M88 76 Q110 68 132 76 Q130 94 110 95 Q90 94 88 76Z" fill="#eda87e"/>
+            <path class="mo mo-flat" d="M100 86 L120 86" stroke="#9c5636" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <path class="mo mo-grin" d="M99 84 Q110 92 122 83" stroke="#9c5636" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path class="mo mo-sad" d="M100 90 Q110 82 120 90" stroke="#9c5636" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <ellipse class="mo mo-open" cx="110" cy="87" rx="4.6" ry="6" fill="#7c3f21"/>
+            <path class="mo mo-smile" d="M98 83 Q110 93 122 83" stroke="#9c5636" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          </g>
+          <ellipse cx="110" cy="128" rx="24" ry="14" fill="none" stroke="#ffd66e" stroke-width="3"/>
+          <path d="M110 116 L114 124 Q122 115 134 119 Q128 125 129 130 Q124 124 119 127 Q116 121 110 125 Q104 121 101 127 Q96 124 91 130 Q92 125 86 119 Q98 115 106 124 Z" fill="#ffd66e"/>
+        </svg>
+      </div>
+      <div class="stside">
+        <div class="stname">Batman lagi nemenin</div>
+        <div class="stbubble" id="stBubble"></div>
+      </div>
     </div>
 
     <div class="table gone" id="tableBox">
@@ -514,6 +580,50 @@
     if(showAccept) acceptBtn.textContent='Ambil '+pendingDraw+' Kartu';
     maybeHoldOffer();
     sendSnapshot();
+    updateBatMood();
+  }
+
+  /* ---------- panggung Batman: ekspresi ngikutin jalannya permainan ---------- */
+  var STAGE_LINES={
+    taunt:['Lihat kartuku. Tinggal segini.', 'Mendekatlah ke layar. Biar jelas siapa yang mau menang.'],
+    sad:['Kartumu tinggal dikit... teleponnya jangan ikut habis, ya.', 'Hmm. Tuan Putri mau menang lagi, rupanya.'],
+    shock:['...Itu tadi barusan apa.', 'Kejam. Tapi dicatat.']
+  };
+  var stMood='', stLockUntil=0, stShockUntil=0, stPrevBat=-1, stPrevRound=-1, stBubbleTimer=null;
+  function setStageMood(m, line){
+    var fig=$('stFig'); if(!fig) return;
+    if(m===stMood) return;
+    stMood=m;
+    fig.className='stfig m-'+m;
+    var b=$('stBubble'); if(!b) return;
+    if(line){
+      b.textContent=line;
+      b.classList.add('show');
+      clearTimeout(stBubbleTimer);
+      stBubbleTimer=setTimeout(function(){ b.classList.remove('show'); }, 3400);
+    } else {
+      b.classList.remove('show');
+    }
+  }
+  function updateBatMood(){
+    var st=$('batStage'); if(!st) return;
+    var show=!tableBox.classList.contains('gone');
+    st.classList.toggle('gone', !show);
+    if(!show){ stPrevRound=-1; return; }
+    var now=Date.now();
+    var bc=handOf('bat').length, mc=handOf('mel').length;
+    if(stPrevRound!==roundNo){ stPrevRound=roundNo; stPrevBat=bc; stLockUntil=0; }
+    else {
+      if(stPrevBat>=0 && bc-stPrevBat>=2 && roundActive) stShockUntil=now+1700;
+      stPrevBat=bc;
+    }
+    if(now<stLockUntil) return;
+    if(now<stShockUntil){ setStageMood('shock', pick(STAGE_LINES.shock)); return; }
+    if(!roundActive){ setStageMood('idle'); return; }
+    if(pendingDraw>0 && turn==='bat'){ setStageMood('shock', pick(STAGE_LINES.shock)); return; }
+    if(bc>=1 && bc<=2){ setStageMood('taunt', pick(STAGE_LINES.taunt)); return; }
+    if(mc>=1 && mc<=2){ setStageMood('sad', pick(STAGE_LINES.sad)); return; }
+    setStageMood('idle');
   }
 
   var discardBy=[]; /* tema pemilik tiap kartu di tumpukan buang */
@@ -817,12 +927,16 @@
     chat(loser, pick(LINES[loser].lose));
     chat('sys','Ronde '+roundNo+' selesai. '+nameOf(winner)+' dapat '+pts+' poin dari kartu sisa '+nameOf(loser)+'.');
     render();
+    stLockUntil=Date.now()+4500;
+    setStageMood(winner==='bat'?'win':'lose', pick(LINES.bat[winner==='bat'?'win':'lose']));
     fxEnd(winner);
     if(mode==='host' && conn && conn.open){ try{ conn.send({type:'roundEnd', winner:winner, pts:pts}); }catch(e){} }
     showEndModal(winner, pts);
   }
   function guestRoundEnd(d){
     roundActive=false;
+    stLockUntil=Date.now()+4500;
+    setStageMood(d.winner==='bat'?'win':'lose', pick(LINES.bat[d.winner==='bat'?'win':'lose']));
     fxEnd(d.winner);
     showEndModal(d.winner, d.pts);
   }
