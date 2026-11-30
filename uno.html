@@ -621,17 +621,24 @@
     think:['Hmm...', 'Sebentar. Lagi kupilih kartu yang paling ngeselin.'],
     tease:['Ambil lagi. Sampai penuh itu tangan.', 'Kasian. Tapi seru.']
   };
-  var stMood='', stLockUntil=0, stBurstUntil=0, stBurstMood='', stPrevBat=-1, stPrevMel=-1, stPrevRound=-1, stBombCount=0;
+  var stMood='', stLockUntil=0, stBurstUntil=0, stBurstMood='', stPrevBat=-1, stPrevMel=-1, stPrevRound=-1, stBombCount=0, stAngryUntil=0, stBeteUntil=0, stBubbleTimer=null;
   function setStageMood(m, line){
     var fig=$('stFig'); if(!fig) return;
     var b=$('stBubble');
     if(m===stMood){
-      if(line && b && b.textContent!==line){ b.textContent=line; b.classList.add('show'); }
+      if(line && b && b.textContent!==line){ clearTimeout(stBubbleTimer); b.textContent=line; b.classList.add('show'); }
       return;
     }
     stMood=m;
     fig.className='stfig m-'+m;
-    if(line && b){ b.textContent=line; b.classList.add('show'); }
+    if(!b) return;
+    if(line){
+      clearTimeout(stBubbleTimer);
+      b.textContent=line; b.classList.add('show');
+    } else if(m==='idle' || m==='think'){
+      clearTimeout(stBubbleTimer);
+      stBubbleTimer=setTimeout(function(){ b.classList.remove('show'); }, 5000);
+    }
   }
   function burst(m, line, ms){ stBurstMood=m; stBurstUntil=Date.now()+ms; setStageMood(m, line); }
   function updateBatMood(){
@@ -642,15 +649,15 @@
     var now=Date.now();
     var bc=handOf('bat').length, mc=handOf('mel').length;
     if(stPrevRound!==roundNo){
-      stPrevRound=roundNo; stPrevBat=bc; stPrevMel=mc; stLockUntil=0; stBombCount=0; stBurstUntil=0;
+      stPrevRound=roundNo; stPrevBat=bc; stPrevMel=mc; stLockUntil=0; stBombCount=0; stBurstUntil=0; stAngryUntil=0; stBeteUntil=0;
       var bb=$('stBubble'); if(bb){ bb.classList.remove('show'); bb.textContent=''; }
     } else {
       if(roundActive && stPrevBat>=0){
         var db=bc-stPrevBat, dm=mc-stPrevMel;
         if(db>=2){
           stBombCount++;
-          if(stBombCount>=2) burst('angry', pick(STAGE_LINES.angry), 2400);
-          else burst('shock', pick(STAGE_LINES.shock), 1700);
+          if(stBombCount>=2){ burst('angry', pick(STAGE_LINES.angry), 2400); stAngryUntil=now+10000; }
+          else { burst('shock', pick(STAGE_LINES.shock), 1700); stBeteUntil=now+9000; }
         }
         else if(dm>=3) burst('tease', pick(STAGE_LINES.tease), 2200);
       }
@@ -666,8 +673,8 @@
     }
     if(bc>=1 && bc<=2){ setStageMood('taunt', pick(STAGE_LINES.taunt)); return; }
     if(mc>=1 && mc<=2){ setStageMood('sad', pick(STAGE_LINES.sad)); return; }
-    if(stBombCount>=2){ setStageMood('angry', pick(STAGE_LINES.angry)); return; }
-    if(stBombCount===1 && turn==='mel'){ setStageMood('bete', pick(STAGE_LINES.bete)); return; }
+    if(stBombCount>=2 && now<stAngryUntil){ setStageMood('angry', pick(STAGE_LINES.angry)); return; }
+    if(stBombCount>=1 && turn==='mel' && now<stBeteUntil){ setStageMood('bete', pick(STAGE_LINES.bete)); return; }
     if(turn==='bat'){ setStageMood('think', Math.random()<0.4? pick(STAGE_LINES.think):null); return; }
     setStageMood('idle');
   }
