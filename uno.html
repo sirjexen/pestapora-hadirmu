@@ -409,7 +409,10 @@
 <!-- akhir ronde -->
 <div class="modal gone" id="endModal">
   <div class="box">
-    <div id="endAva" style="width:84px;height:84px;margin:0 auto 8px"></div>
+    <div style="display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-bottom:8px">
+      <div id="endAva" style="width:84px;height:84px"></div>
+      <div id="endAva2" style="width:52px;height:52px;opacity:.8;filter:saturate(.55);transform:rotate(-5deg) translateY(3px)"></div>
+    </div>
     <h3 id="endTitle">Ronde selesai</h3>
     <p id="endText"></p>
     <button type="button" class="ctlbtn main" id="nextRoundBtn" style="border:none;height:48px;padding:0 26px">Lanjut Ronde Berikutnya</button>
@@ -1082,6 +1085,7 @@
   }
   function showEndModal(winner, pts){
     $('endAva').innerHTML= winner==='bat'? BAT_FLEX_SVG : MEL_SVG;
+    $('endAva2').innerHTML= winner==='bat'? MEL_SVG : BAT_SVG;
     $('endTitle').textContent= nameOf(winner)+' Menang Ronde '+roundNo+'!';
     if(winner===humanRole){
       $('endText').textContent='Kartumu habis duluan. Kamu dapat '+pts+' poin dari sisa kartu lawan. Skor total sekarang: Batman '+scores.bat+' lawan Melia '+scores.mel+'. Menang ronde: Batman '+wins.bat+', Melia '+wins.mel+'.';
