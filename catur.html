@@ -187,6 +187,16 @@
   #gwinBtns button.ghost{background:transparent; color:#ffd66e}
   #gmoves{font-family:'Quicksand',sans-serif; font-weight:600; color:#70424f; font-size:13.5px; text-align:center;
     margin-top:12px; line-height:1.9; min-height:24px}
+  /* ===== pemilih promosi pion ===== */
+  .promomodal{position:fixed; inset:0; z-index:70; background:rgba(36,20,32,.55); display:none; align-items:center; justify-content:center; padding:18px}
+  .promomodal .pbox{background:#fff8fa; border-radius:16px; padding:22px; text-align:center; max-width:400px; width:100%; box-shadow:0 20px 44px rgba(0,0,0,.35); animation:ppop .3s ease}
+  .promomodal h3{font-family:'Fraunces',serif; color:#70424f; margin:0 0 6px}
+  .promomodal p{font-family:'Quicksand',sans-serif; font-weight:600; color:#6f5a4e; margin:0 0 14px}
+  .promopick{display:flex; gap:10px; justify-content:center}
+  .promopick button{width:70px; min-height:78px; border-radius:12px; border:2px solid #f2a7c3; background:#fff; cursor:pointer; font-size:38px; line-height:1; color:#46222f; transition:transform .15s ease}
+  .promopick button small{display:block; font-size:11.5px; font-family:'Quicksand',sans-serif; font-weight:700; color:#a53d64; margin-top:3px}
+  .promopick button:hover{background:#ffe3ee; transform:translateY(-3px)}
+  @keyframes ppop{0%{transform:scale(.75); opacity:0}100%{transform:scale(1); opacity:1}}
 </style>
 </head>
 <body>
@@ -293,6 +303,13 @@
       <div style="position:relative">
         <div id="gboard" aria-label="Papan catur lawan Jiwa Batman"></div>
         <div id="gwin"><div id="gwinTitle">KAMU MENANG</div><div id="gwinSub"></div><div id="gwinBtns"><button type="button" id="gwinAgain">Main Lagi</button><button type="button" class="ghost" id="gwinLook">Lihat Papan Dulu</button></div></div>
+      </div>
+      <div class="promomodal" id="promoModal">
+        <div class="pbox">
+          <h3>Pionmu Sampai Ujung!</h3>
+          <p>Naik pangkat jadi apa dia? Pilih sendiri, jangan sampai salah kasih jabatan.</p>
+          <div class="promopick" id="promoPick"></div>
+        </div>
       </div>
       <div id="gstatus"></div>
       <div class="boardtools">
@@ -429,7 +446,7 @@
 </footer>
 
 <script src="guard.js?v=3"></script>
-<script src="site.js?v=19"></script>
+<script src="site.js?v=20"></script>
 <script>
 (function(){
   var nav=document.getElementById('pagenav');
@@ -992,13 +1009,35 @@ var ChessEngine=(function(){
     if(G.half>=100 || CE.insufficientMaterial(G)){ gameOver=true; setCst('sad', LINES.draw); showWin('REMIS', LINES.draw); return true; }
     return false;
   }
+  var PROMO_NAMES={Q:'Ratu', R:'Benteng', B:'Gajah', N:'Kuda'};
+  function openPromoPicker(cand){
+    var pickEl=document.getElementById('promoPick');
+    pickEl.innerHTML='';
+    ['Q','R','B','N'].forEach(function(t){
+      var mv=null;
+      cand.forEach(function(m){ if(CE.typeOf(m.promo)===t) mv=m; });
+      if(!mv) return;
+      var b=document.createElement('button');
+      b.type='button';
+      b.innerHTML='<span class="'+(herColor==='w'?'pc-w':'pc-b')+'">'+GLYPH[t]+'</span><small>'+PROMO_NAMES[t]+'</small>';
+      b.addEventListener('click', function(){
+        document.getElementById('promoModal').style.display='none';
+        doHerMove(mv);
+      });
+      pickEl.appendChild(b);
+    });
+    document.getElementById('promoModal').style.display='flex';
+  }
   function onSq(i){
     if(gameOver || thinking || !G || G.turn!==herColor) return;
     var p=G.b[i];
     if(selected>=0){
-      var mv=null;
-      for(var j=0;j<legalCache.length;j++) if(legalCache[j].to===i) mv=legalCache[j];
-      if(mv){ doHerMove(mv); return; }
+      var cand=[];
+      for(var j=0;j<legalCache.length;j++) if(legalCache[j].to===i) cand.push(legalCache[j]);
+      if(cand.length){
+        if(cand[0].promo){ openPromoPicker(cand); return; }
+        doHerMove(cand[0]); return;
+      }
     }
     var hers= herColor==='w'? (p && p>='A' && p<='Z') : (p && p>='a' && p<='z');
     if(hers){
