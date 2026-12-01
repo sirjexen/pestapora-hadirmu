@@ -487,7 +487,7 @@
 </div>
 
 <script src="guard.js?v=3"></script>
-<script src="site.js?v=21"></script>
+<script src="site.js?v=22"></script>
 <script>
 (function(){
   var nav=document.getElementById('pagenav');
@@ -571,7 +571,7 @@
   var players=null;   /* {bat:{...}, mel:{...}} keyed by role */
   var deck=[], discard=[], curColor='r', turn='bat', roundNo=0, roundActive=false;
   var scores={bat:0, mel:0}, wins={bat:0, mel:0};
-  var drawnCardIdx=-1, holdOffered=false, aiHeldOnce=false, busy=false, pendingDraw=0, pendingType=null;
+  var drawnCardIdx=-1, holdOffered=false, aiHeldOnce=false, aiHeldMatch=false, busy=false, pendingDraw=0, pendingType=null;
   var turnCount=0, oppLack={}; /* model lawan: warna yang terakhir bikin lawan terpaksa ambil kartu */
 
   var $=function(id){ return document.getElementById(id); };
@@ -1092,12 +1092,15 @@
     if(cd.c!=='w') sc+=sameColor*3;
     if(cd.t==='d2') sc+=34;
     if(cd.t==='skip'||cd.t==='rev') sc+=30;
-    if(cd.t==='wd4') sc+=18;
-    if(cd.t==='wild') sc-=34;
+    if(cd.t==='wd4') sc+= (hand.length<=3? 42 : 18);
+    if(cd.t==='wild'){
+      if(hand.length<=2) sc+=30;      /* tangan kecil: mainkan sekarang, jangan donasikan 50 poin saat kalah */
+      else if(hand.length<=4) sc-=6;  /* hampir netral */
+      else sc-=22;                    /* tangan besar: boleh disimpan sebentar, tidak berlebihan */
+    }
     if(oppN<=2){ if(cd.t==='d2') sc+=85; if(cd.t==='wd4') sc+=95; if(cd.t==='skip'||cd.t==='rev') sc+=70; }
     if(oppN===1){ if(cd.t==='d2'||cd.t==='wd4') sc+=160; if(cd.t==='skip'||cd.t==='rev') sc+=130; if(cd.t==='wild') sc+=60; }
     if(cd.c!=='w' && oppLack[cd.c]!==undefined && (turnCount-oppLack[cd.c])<=7) sc+=38;
-    if(hand.length===2 && cd.t==='wild') sc-=20;
     return sc;
   }
   function aiTurn(){
@@ -1121,9 +1124,11 @@
       }
       return;
     }
-    /* telur paskah: AI Batman kadang menahan kartu kemenangan, sekali per ronde */
-    if(role==='bat' && !aiHeldOnce && hand.length===1 && playable(hand[0]) && Math.random()<0.55){
-      aiHeldOnce=true;
+    /* telur paskah: AI Batman kadang menahan kartu kemenangan.
+       Sekarang dibatasi: sekali per pertandingan, dan hanya saat skornya sedang unggul,
+       supaya romantisnya dapat tapi tidak membuang ronde yang harusnya dimenangkan. */
+    if(role==='bat' && !aiHeldMatch && hand.length===1 && playable(hand[0]) && scores.bat>scores.mel && Math.random()<0.55){
+      aiHeldMatch=true; aiHeldOnce=true;
       burst('love', pick(STAGE_LINES.love), 2800);
       chat('bat', pick(LINES.bat.hold));
       chat('mel', pick(LINES.mel.hold));
@@ -1138,7 +1143,7 @@
       drawCards(role,1);
       var nh=handOf(role), last=nh[nh.length-1];
       render();
-      var holdWild= last.t==='wild' && nh.length>4;
+      var holdWild= last.t==='wild' && nh.length>6;
       if(playable(last) && !holdWild){
         var rnDraw=roundNo;
         setTimeout(function(){
