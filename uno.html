@@ -236,33 +236,18 @@
     <h2 class="center">Uno, Kayak Dulu</h2>
     <p class="small center" style="max-width:600px;margin:10px auto 0">
       Dulu mainnya sambil teleponan, lama, sampai kartunya ditahan-tahan biar nggak selesai.
-      Sekarang mainnya di sini, dan bisa beneran berdua dari laptop masing-masing.
+      Sekarang mainnya di sini, lawan Jiwa Batman.
     </p>
-    <div class="roles">
-      <div class="modecard dark">
-        <div style="display:flex;gap:8px;justify-content:center">
-          <div class="ava" data-ava="bat" style="width:64px;height:64px"></div>
-          <div class="ava" data-ava="mel" style="width:64px;height:64px"></div>
-        </div>
-        <h3>Main Berdua Online</h3>
-        <p>Rafly jadi Batman dari laptopnya, Melia jadi Melia dari laptopnya. Beneran berdua, dari jauh, kayak teleponan tapi pakai kartu.</p>
-        <button type="button" class="ctlbtn goldbtn" id="createRoomBtn">Buat Room &mdash; Aku Batman</button>
-        <div class="ordiv">atau gabung jadi Melia</div>
-        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-          <input id="joinCode" class="codein" maxlength="4" placeholder="KODE" autocomplete="off">
-          <button type="button" class="ctlbtn pinkbtn" id="joinRoomBtn">Gabung Room</button>
-        </div>
-        <p class="netstatus" id="netStatus">Batman buat room dulu, nanti dapat kode 4 huruf buat dikasih ke Melia.</p>
-      </div>
+    <div style="max-width:520px;margin:24px auto 0">
       <div class="modecard pink">
         <div class="ava" data-ava="bat" style="width:76px;height:76px;margin:0 auto"></div>
         <h3>Vs Jiwa Batman</h3>
         <p>Batman aslinya lagi di Gotham. Tapi jiwanya nemenin main: komputer yang jadi Batman, gaya main dan omongannya tetap dia. Kamu tetap jadi Melia, tentu saja, ini kan website tentang Melia.</p>
-        <button type="button" class="ctlbtn darkbtn" id="aiModeBtn">Main vs Jiwa Batman</button>
-        <p class="netstatus">Sendirian juga seru. Dia tetap suka nahan kartu terakhir, kok.</p>
+        <button type="button" class="ctlbtn darkbtn" id="aiModeBtn">Main Sekarang</button>
+        <p class="netstatus">Sendirian juga seru. Dia tetap suka nahan kartu terakhir, kok. Dan sekarang dia mainnya jauh lebih jago.</p>
       </div>
     </div>
-    <p class="small center" style="margin-top:16px">Di semua mode kamu bermain sebagai Melia. Batman hanya boleh dimainkan Rafly, atau jiwanya.</p>
+    <p class="small center" style="margin-top:16px">Kamu bermain sebagai Melia. Batman di sini hanya jiwanya, soalnya ini website tentang Melia.</p>
   </section>
 
   <!-- ================= ROOM ================= -->
@@ -291,7 +276,7 @@
       <button type="button" id="startRoundBtn" class="ctlbtn main" style="border:none">Mulai Ronde</button>
       <button type="button" id="rulesBtn">Aturan Main</button>
       <button type="button" id="soundBtn">Suara: Nyala</button>
-      <button type="button" id="changeRoleBtn">Ganti Mode</button>
+      <button type="button" id="changeRoleBtn">Menu Utama</button>
     </div>
 
     <div class="rules gone" id="rulesBox">
@@ -419,9 +404,8 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="guard.js?v=3"></script>
-<script src="site.js?v=18"></script>
+<script src="site.js?v=19"></script>
 <script>
 (function(){
   var nav=document.getElementById('pagenav');
@@ -506,6 +490,7 @@
   var deck=[], discard=[], curColor='r', turn='bat', roundNo=0, roundActive=false;
   var scores={bat:0, mel:0}, wins={bat:0, mel:0};
   var drawnCardIdx=-1, holdOffered=false, aiHeldOnce=false, busy=false, pendingDraw=0, pendingType=null;
+  var turnCount=0, oppLack={}; /* model lawan: warna yang terakhir bikin lawan terpaksa ambil kartu */
 
   var $=function(id){ return document.getElementById(id); };
   var modeScreen=$('modeScreen'), roomScreen=$('roomScreen'), tableBox=$('tableBox'), callogBox=$('callogBox');
@@ -770,7 +755,7 @@
     curColor=first.c;
     roundNo++;
     turn= Math.random()<0.5 ? 'bat' : 'mel';
-    roundActive=true; busy=false; drawnCardIdx=-1; holdOffered=false; aiHeldOnce=false; pendingDraw=0; pendingType=null;
+    roundActive=true; busy=false; drawnCardIdx=-1; holdOffered=false; aiHeldOnce=false; pendingDraw=0; pendingType=null; turnCount=0; oppLack={};
     tableBox.classList.remove('gone'); callogBox.classList.remove('gone');
     startRoundBtn.textContent='Ulang Ronde';
     chat('sys','Ronde '+roundNo+' dimulai. Yang jalan duluan: '+nameOf(turn)+'.');
@@ -902,6 +887,8 @@
     }
   }
   function finishPlay(role, cd, chosenColor){
+    turnCount++;
+    if(role===humanRole && cd.c!=='w') delete oppLack[cd.c];
     reactToPlay(role, cd);
     discard.push(cd); discardBy.push(role);
     curColor=chosenColor;
@@ -968,6 +955,7 @@
     if(!roundActive || busy || turn!==humanRole) return;
     if(pendingDraw>0){ acceptPenalty(humanRole); return; }
     if(drawnCardIdx>=0) return;
+    oppLack[curColor]=turnCount;
     drawCards(humanRole,1);
     var hand=handOf(humanRole);
     var idx=hand.length-1;
@@ -993,10 +981,29 @@
 
   /* ---------- AI lawan ---------- */
   function aiChooseColor(){
-    var hand=handOf(aiRole()), cnt={r:0,y:0,g:0,b:0}, bestC='r', bestN=-1;
-    hand.forEach(function(cd){ if(cd.c!=='w') cnt[cd.c]++; });
-    COLORS.forEach(function(c){ if(cnt[c]>bestN){ bestN=cnt[c]; bestC=c; } });
+    var hand=handOf(aiRole()), sc={r:0,y:0,g:0,b:0};
+    hand.forEach(function(cd){ if(cd.c!=='w') sc[cd.c]+=10+valOf(cd)*0.4; });
+    COLORS.forEach(function(c){ if(oppLack[c]!==undefined && (turnCount-oppLack[c])<=7) sc[c]+=22; });
+    var bestC='r', best=-1;
+    COLORS.forEach(function(c){ if(sc[c]>best){ best=sc[c]; bestC=c; } });
     return bestC;
+  }
+  /* Penilaian kartu ala pemain jago: buang poin besar, kuras warna mayoritas,
+     simpan wild sebagai asuransi, arahkan warna ke yang lawan tidak punya,
+     dan gas kartu aksi saat kartu lawan menipis. */
+  function aiScoreCard(cd, hand, oppN){
+    var sc=valOf(cd)*1.6, sameColor=0, i;
+    for(i=0;i<hand.length;i++){ if(hand[i].c===cd.c) sameColor++; }
+    if(cd.c!=='w') sc+=sameColor*3;
+    if(cd.t==='d2') sc+=34;
+    if(cd.t==='skip'||cd.t==='rev') sc+=30;
+    if(cd.t==='wd4') sc+=18;
+    if(cd.t==='wild') sc-=34;
+    if(oppN<=2){ if(cd.t==='d2') sc+=85; if(cd.t==='wd4') sc+=95; if(cd.t==='skip'||cd.t==='rev') sc+=70; }
+    if(oppN===1){ if(cd.t==='d2'||cd.t==='wd4') sc+=160; if(cd.t==='skip'||cd.t==='rev') sc+=130; if(cd.t==='wild') sc+=60; }
+    if(cd.c!=='w' && oppLack[cd.c]!==undefined && (turnCount-oppLack[cd.c])<=7) sc+=38;
+    if(hand.length===2 && cd.t==='wild') sc-=20;
+    return sc;
   }
   function aiTurn(){
     if(!roundActive || mode!=='ai' || turn!==aiRole()) return;
@@ -1005,7 +1012,12 @@
       var stackIdx=-1;
       hand.forEach(function(cd,i){ if(playable(cd) && stackIdx<0) stackIdx=i; });
       if(pendingType==='d2'){ hand.forEach(function(cd,i){ if(cd.t==='d2') stackIdx=i; }); }
-      if(stackIdx>=0 && Math.random()<0.8){
+      var stackIt=false;
+      if(stackIdx>=0){
+        if(pendingDraw>=6) stackIt=true;
+        else { var plusCount=0; hand.forEach(function(cd){ if(cd.t==='d2'||cd.t==='wd4') plusCount++; }); stackIt= plusCount>=2 || hand.length>3 || Math.random()<0.5; }
+      }
+      if(stackIt){
         var scd=hand[stackIdx]; hand.splice(stackIdx,1); sfx.play();
         chat(role, pick(LINES[role].stack).replace('{N}', ''+(pendingDraw+(scd.t==='d2'?2:4))));
         finishPlay(role, scd, scd.t==='wd4'? aiChooseColor() : scd.c);
@@ -1030,7 +1042,8 @@
       drawCards(role,1);
       var nh=handOf(role), last=nh[nh.length-1];
       render();
-      if(playable(last)){
+      var holdWild= last.t==='wild' && nh.length>4;
+      if(playable(last) && !holdWild){
         var rnDraw=roundNo;
         setTimeout(function(){
           if(roundNo!==rnDraw || !roundActive || turn!==role) return;
@@ -1044,18 +1057,8 @@
       }
       return;
     }
-    /* strategi sederhana: dahulukan kartu aksi & nilai besar, simpan wild biasa kecuali perlu */
-    idxs.sort(function(a,b){
-      function score(cd){
-        var s=valOf(cd);
-        if(cd.t==='wd4') s+=60;
-        if(cd.t==='d2'||cd.t==='skip'||cd.t==='rev') s+=30;
-        if(cd.t==='wild') s-=25;
-        if(handOf(humanRole).length<=2 && (cd.t==='d2'||cd.t==='wd4')) s+=50;
-        return s;
-      }
-      return score(hand[b])-score(hand[a]);
-    });
+    var oppN=handOf(humanRole).length;
+    idxs.sort(function(a,b){ return aiScoreCard(hand[b], hand, oppN)-aiScoreCard(hand[a], hand, oppN); });
     var idx=idxs[0], cd=hand[idx];
     hand.splice(idx,1);
     sfx.play();
@@ -1305,9 +1308,6 @@
     sendNet({type:'chat', role:humanRole, text:txt});
   }
   $('aiModeBtn').addEventListener('click', startAI);
-  $('createRoomBtn').addEventListener('click', createRoom);
-  $('joinRoomBtn').addEventListener('click', joinRoom);
-  $('joinCode').addEventListener('keydown', function(e){ if(e.key==='Enter') joinRoom(); });
   $('chatSendBtn').addEventListener('click', sendFreeChat);
   $('chatInput').addEventListener('keydown', function(e){ if(e.key==='Enter') sendFreeChat(); });
   $('changeRoleBtn').addEventListener('click', function(){
